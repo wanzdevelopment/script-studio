@@ -1,0 +1,54 @@
+appId: com.scriptstudio.desktop
+productName: Script Studio
+copyright: Copyright © 2026 Script Studio
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - "!_legacy/**"
+  - "!prisma/**"
+  - "!storage/**"
+  - "!tests/**"
+asar: true
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**"
+extraResources:
+  - from: resources/fonts
+    to: fonts
+    filter:
+      - "**/*"
+  - from: resources/migrations
+    to: migrations
+    filter:
+      - "**/*"
+mac:
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  target:
+    - target: dmg
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+dmg:
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: "${productName}-Setup-${version}-${arch}.${ext}"
+npmRebuild: true
