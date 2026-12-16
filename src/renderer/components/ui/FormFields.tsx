@@ -6,6 +6,28 @@ interface FieldProps {
   error?: string;
 }
 
+export function FieldLabel({
+  children,
+  required,
+  hint,
+}: {
+  children: React.ReactNode;
+  required?: boolean;
+  hint?: string;
+}) {
+  return (
+    <div className="mb-1.5 flex items-baseline justify-between gap-2">
+      <label className="text-xs font-medium text-[var(--text-secondary)]">
+        {children}
+        {required && (
+          <span className="ml-0.5 text-[var(--status-danger)]">*</span>
+        )}
+      </label>
+      {hint && <span className="text-[11px] text-[var(--text-muted)]">{hint}</span>}
+    </div>
+  );
+}
+
 export function Input({
   label,
   hint,
@@ -110,3 +132,7 @@ export function Select({
     </div>
   );
 }
+
+export const TextInput = Input;
+export const TextArea = Textarea;
+export const SelectInput = Select;

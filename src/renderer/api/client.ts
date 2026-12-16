@@ -5,7 +5,29 @@ import type {
   SelectVaultDirectoryResponse,
   UpdateAppPreferencesInput,
 } from "@shared/contracts/app-config.contract";
+import type {
+  ArchiveOverviewDto,
+  AttachmentDto,
+  CreateDocumentInput,
+  DocumentDetailDto,
+  DocumentListItemDto,
+  ListDocumentsInput,
+  UpdateDocumentInput,
+  UploadAttachmentInput,
+} from "@shared/contracts/document.contract";
 import type { IpcErrorCode, IpcResult } from "@shared/contracts/ipc-envelope";
+import type {
+  CreateProjectInput,
+  DashboardSummaryDto,
+  ListProjectsInput,
+  ProjectDetailDto,
+  ProjectListItemDto,
+  UpdateProjectInput,
+} from "@shared/contracts/project.contract";
+import type {
+  GlobalSearchInput,
+  GlobalSearchResponseDto,
+} from "@shared/contracts/search.contract";
 import type {
   PingInput,
   PingResponse,
@@ -42,6 +64,19 @@ export function unwrapIpcResult<T>(result: IpcResult<T>): T {
     result.error.message,
     result.error.details
   );
+}
+
+export function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const idx = result.indexOf(",");
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("File read failed"));
+    reader.readAsDataURL(file);
+  });
 }
 
 export const desktopApi = {
@@ -102,6 +137,100 @@ export const desktopApi = {
     },
     async listRecovery(): Promise<RecoverySnapshotSummary[]> {
       return unwrapIpcResult(await window.scriptStudio.vault.listRecovery());
+    },
+  },
+  dashboard: {
+    async getSummary(): Promise<DashboardSummaryDto> {
+      return unwrapIpcResult(await window.scriptStudio.dashboard.getSummary());
+    },
+  },
+  projects: {
+    async list(input?: ListProjectsInput): Promise<ProjectListItemDto[]> {
+      return unwrapIpcResult(await window.scriptStudio.projects.list(input));
+    },
+    async create(input: CreateProjectInput): Promise<ProjectDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.projects.create(input));
+    },
+    async get(id: string): Promise<ProjectDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.projects.get({ id }));
+    },
+    async update(input: UpdateProjectInput): Promise<ProjectDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.projects.update(input));
+    },
+    async archive(
+      id: string,
+      archived: boolean
+    ): Promise<ProjectListItemDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.projects.archive({ id, archived })
+      );
+    },
+    async restore(id: string): Promise<ProjectListItemDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.projects.restore({ id })
+      );
+    },
+    async delete(
+      id: string,
+      permanent = false
+    ): Promise<{ deleted: true; permanent: boolean }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.projects.delete({ id, permanent })
+      );
+    },
+    async duplicate(id: string): Promise<ProjectDetailDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.projects.duplicate({ id })
+      );
+    },
+  },
+  documents: {
+    async list(input?: ListDocumentsInput): Promise<DocumentListItemDto[]> {
+      return unwrapIpcResult(await window.scriptStudio.documents.list(input));
+    },
+    async create(input: CreateDocumentInput): Promise<DocumentDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.documents.create(input));
+    },
+    async get(id: string): Promise<DocumentDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.documents.get({ id }));
+    },
+    async update(input: UpdateDocumentInput): Promise<DocumentDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.documents.update(input));
+    },
+    async restore(id: string): Promise<DocumentDetailDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.documents.restore({ id })
+      );
+    },
+    async delete(
+      id: string,
+      permanent = false
+    ): Promise<{ deleted: true; permanent: boolean }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.documents.delete({ id, permanent })
+      );
+    },
+  },
+  attachments: {
+    async upload(input: UploadAttachmentInput): Promise<AttachmentDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.attachments.upload(input)
+      );
+    },
+    async delete(id: string): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.attachments.delete({ id })
+      );
+    },
+  },
+  archive: {
+    async getOverview(): Promise<ArchiveOverviewDto> {
+      return unwrapIpcResult(await window.scriptStudio.archive.getOverview());
+    },
+  },
+  search: {
+    async global(input: GlobalSearchInput): Promise<GlobalSearchResponseDto> {
+      return unwrapIpcResult(await window.scriptStudio.search.global(input));
     },
   },
 };

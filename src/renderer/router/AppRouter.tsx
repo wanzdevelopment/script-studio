@@ -1,9 +1,16 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
-import { useAppConfig } from "@renderer/providers/AppConfigProvider";
+import { ArchivePage } from "@renderer/pages/ArchivePage";
 import { DashboardPage } from "@renderer/pages/DashboardPage";
+import { DocumentEditorPage } from "@renderer/pages/DocumentEditorPage";
+import { DocumentsListPage } from "@renderer/pages/DocumentsListPage";
+import { GlobalSearchPage } from "@renderer/pages/GlobalSearchPage";
 import { ModulePlaceholderPage } from "@renderer/pages/ModulePlaceholderPage";
+import { NewProjectPage } from "@renderer/pages/NewProjectPage";
+import { ProjectDetailPage } from "@renderer/pages/ProjectDetailPage";
+import { ProjectsListPage } from "@renderer/pages/ProjectsListPage";
 import { SettingsPage } from "@renderer/pages/SettingsPage";
 import { VaultSetupPage } from "@renderer/pages/VaultSetupPage";
+import { useAppConfig } from "@renderer/providers/AppConfigProvider";
 
 function RootRedirect() {
   const { config, loading } = useAppConfig();
@@ -29,31 +36,16 @@ export function AppRouter() {
         <Route path="/" element={<RootRedirect />} />
         <Route path="/vault-setup" element={<VaultSetupPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/projects" element={<ProjectsListPage />} />
+        <Route path="/projects/new" element={<NewProjectPage />} />
+        <Route path="/projects/:id" element={<ProjectDetailPage />} />
+        <Route path="/documents" element={<DocumentsListPage />} />
+        <Route path="/documents/:id" element={<DocumentEditorPage />} />
+        <Route path="/archive" element={<ArchivePage />} />
+        <Route path="/search" element={<GlobalSearchPage />} />
         <Route path="/settings" element={<SettingsPage />} />
-        <Route
-          path="/projects"
-          element={
-            <ModulePlaceholderPage
-              titleVi="Danh sách Dự án"
-              titleEn="Projects Directory"
-              phaseLabel="Phase 4 · Project Management"
-              descriptionVi="Sẽ được kết nối với SQLite Repositories & ProjectService ở Phase 4 sau khi hoàn tất tầng dữ liệu cục bộ (Phase 3)."
-              descriptionEn="Will connect to SQLite Repositories & ProjectService in Phase 4 after completing Local Data Management (Phase 3)."
-            />
-          }
-        />
-        <Route
-          path="/projects/new"
-          element={
-            <ModulePlaceholderPage
-              titleVi="Tạo Dự án mới"
-              titleEn="Create New Project"
-              phaseLabel="Phase 4 · Project Management"
-              descriptionVi="Trình khởi tạo 7 loại dự án phim lẻ/series sẽ được kích hoạt ở Phase 4."
-              descriptionEn="The 7-type film/series project wizard will be activated in Phase 4."
-            />
-          }
-        />
+
+        {/* Phase 5 & 6 Routed Placeholders */}
         <Route
           path="/ideas"
           element={
@@ -67,38 +59,38 @@ export function AppRouter() {
           }
         />
         <Route
-          path="/documents"
+          path="/projects/:id/story"
           element={
             <ModulePlaceholderPage
-              titleVi="Thư viện Tài liệu"
-              titleEn="Documents Library"
-              phaseLabel="Phase 4 · Project & Document Workspace"
-              descriptionVi="Trình soạn thảo tài liệu có lịch sử phiên bản & tệp đính kèm sẽ được kích hoạt ở Phase 4."
-              descriptionEn="Revisioned document editor and attachment storage will be activated in Phase 4."
+              titleVi="Phát triển Câu chuyện & Story Bible"
+              titleEn="Story Development & Story Bible"
+              phaseLabel="Phase 5 · Story Development"
+              descriptionVi="Story Bible, Character Database, Story Structure, Beat Sheet & Dual Timeline sẽ được kích hoạt ở Phase 5."
+              descriptionEn="Story Bible, Character Database, Story Structure, Beat Sheet & Dual Timeline will be activated in Phase 5."
             />
           }
         />
         <Route
-          path="/search"
+          path="/projects/:id/series"
           element={
             <ModulePlaceholderPage
-              titleVi="Tìm kiếm Toàn cục"
-              titleEn="Global Search"
-              phaseLabel="Phase 4 · Local Search"
-              descriptionVi="Tìm kiếm offline xuyên suốt dự án, kịch bản, nhân vật và tài liệu sẽ được kích hoạt ở Phase 4."
-              descriptionEn="Offline global search across projects, screenplays, characters, and documents will be activated in Phase 4."
+              titleVi="Quản lý Series & Tập phim"
+              titleEn="Series & Episodes Hub"
+              phaseLabel="Phase 5 · Story & Series Hub"
+              descriptionVi="Quản lý Mùa, Tập phim và Ma trận cốt truyện Series sẽ được kích hoạt ở Phase 5."
+              descriptionEn="Seasons, Episodes, and Series Arc Matrix will be activated in Phase 5."
             />
           }
         />
         <Route
-          path="/archive"
+          path="/projects/:id/screenplay/:screenplayId"
           element={
             <ModulePlaceholderPage
-              titleVi="Lưu trữ & Thùng rác"
-              titleEn="Archive & Trash"
-              phaseLabel="Phase 4 · Non-destructive Lifecycle"
-              descriptionVi="Khôi phục hoặc xóa vĩnh viễn dự án/tài liệu đã lưu trữ sẽ được kích hoạt ở Phase 4."
-              descriptionEn="Restore or permanently purge archived/trashed items will be activated in Phase 4."
+              titleVi="Trình soạn thảo Kịch bản Chuyên nghiệp"
+              titleEn="Professional Screenplay Editor"
+              phaseLabel="Phase 6 · Screenplay Editor & Pagination Engine"
+              descriptionVi="Trình soạn thảo kịch bản chuẩn Hollywood/Việt Nam, Dual Dialogue và Pagination Engine sẽ được kích hoạt ở Phase 6."
+              descriptionEn="International/Vietnamese Screenplay Editor, Dual Dialogue & Pagination Engine will be activated in Phase 6."
             />
           }
         />

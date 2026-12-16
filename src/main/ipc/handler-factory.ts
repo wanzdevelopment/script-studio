@@ -1,19 +1,19 @@
 import type { IpcMain, IpcMainInvokeEvent } from "electron";
-import type { ZodType } from "zod";
+import type { ZodType, ZodTypeDef } from "zod";
 import { isAllowedIpcChannel } from "@shared/constants/ipc-channels";
 import { ipcFail, ipcOk, type IpcResult } from "@shared/contracts/ipc-envelope";
 import { logger } from "@main/infrastructure/logger";
 
-export type ValidatedIpcHandler<TInput, TOutput> = (
-  input: TInput,
+export type ValidatedIpcHandler<TParsed, TResult> = (
+  input: TParsed,
   event: IpcMainInvokeEvent
-) => Promise<TOutput> | TOutput;
+) => Promise<TResult> | TResult;
 
-export function registerValidatedHandler<TInput, TOutput>(
+export function registerValidatedHandler<TParsed, TResult>(
   ipcMainInstance: Pick<IpcMain, "handle">,
   channel: string,
-  schema: ZodType<TInput>,
-  handler: ValidatedIpcHandler<TInput, TOutput>
+  schema: ZodType<TParsed, ZodTypeDef, unknown>,
+  handler: ValidatedIpcHandler<TParsed, TResult>
 ): void {
   if (!isAllowedIpcChannel(channel)) {
     throw new Error(`Attempted to register disallowed IPC channel: ${channel}`);
@@ -21,7 +21,7 @@ export function registerValidatedHandler<TInput, TOutput>(
 
   ipcMainInstance.handle(
     channel,
-    async (event: IpcMainInvokeEvent, rawInput: unknown): Promise<IpcResult<TOutput>> => {
+    async (event: IpcMainInvokeEvent, rawInput: unknown): Promise<IpcResult<TResult>> => {
       const parsed = schema.safeParse(rawInput);
       if (!parsed.success) {
         return ipcFail(
