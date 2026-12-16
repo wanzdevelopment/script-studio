@@ -99,6 +99,16 @@ export const IPC_CHANNELS = {
   IO_SELECT_IMPORT_FILE: "io:select-import-file",
   IO_PREVIEW_IMPORT_FILE: "io:preview-import-file",
   IO_COMMIT_IMPORT_FILE: "io:commit-import-file",
+  // Phase 9 — Backup, Restore & Data Integrity
+  BACKUP_LIST: "backup:list",
+  BACKUP_CREATE: "backup:create",
+  BACKUP_SELECT_FILE: "backup:select-file",
+  BACKUP_VERIFY: "backup:verify",
+  BACKUP_RESTORE: "backup:restore",
+  BACKUP_DELETE: "backup:delete",
+  BACKUP_EXPORT_COPY: "backup:export-copy",
+  VAULT_DISMISS_RECOVERY: "vault:dismiss-recovery",
+  VAULT_EXPORT_COPY: "vault:export-copy",
 } as const;
 
 export const IPC_EVENTS = {

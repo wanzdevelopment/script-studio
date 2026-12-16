@@ -88,4 +88,27 @@ describe("AppConfigStore Persistence", () => {
       isMaximized: false,
     });
   });
+
+  it("provides default auto-backup preferences and persists updates", () => {
+    const root = makeTempRoot();
+    const configDir = path.join(root, "userData");
+    const defaultVault = path.join(root, "DefaultVault");
+
+    const store1 = new AppConfigStore(configDir, defaultVault);
+    const initial = store1.getConfig();
+    expect(initial.autoBackupEnabled).toBe(true);
+    expect(initial.autoBackupIntervalHours).toBe(24);
+    expect(initial.maxAutoBackups).toBe(10);
+
+    store1.updatePreferences({
+      autoBackupEnabled: false,
+      autoBackupIntervalHours: 12,
+      maxAutoBackups: 5,
+    });
+
+    const reloaded = new AppConfigStore(configDir, defaultVault).getConfig();
+    expect(reloaded.autoBackupEnabled).toBe(false);
+    expect(reloaded.autoBackupIntervalHours).toBe(12);
+    expect(reloaded.maxAutoBackups).toBe(5);
+  });
 });

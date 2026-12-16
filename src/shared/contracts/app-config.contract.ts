@@ -19,6 +19,9 @@ export interface AppConfigResponse {
   recentVaultPaths: string[];
   defaultVaultPath: string;
   windowBounds?: WindowBounds;
+  autoBackupEnabled: boolean;
+  autoBackupIntervalHours: number;
+  maxAutoBackups: number;
 }
 
 export const UpdateAppPreferencesInputSchema = z
@@ -26,12 +29,18 @@ export const UpdateAppPreferencesInputSchema = z
     uiLanguage: z.enum(UI_LOCALES).optional(),
     theme: z.enum(UI_THEMES).optional(),
     sidebarCollapsed: z.boolean().optional(),
+    autoBackupEnabled: z.boolean().optional(),
+    autoBackupIntervalHours: z.number().int().min(1).max(168).optional(),
+    maxAutoBackups: z.number().int().min(1).max(100).optional(),
   })
   .refine(
     (val) =>
       val.uiLanguage !== undefined ||
       val.theme !== undefined ||
-      val.sidebarCollapsed !== undefined,
+      val.sidebarCollapsed !== undefined ||
+      val.autoBackupEnabled !== undefined ||
+      val.autoBackupIntervalHours !== undefined ||
+      val.maxAutoBackups !== undefined,
     { message: "At least one preference field must be provided." }
   );
 

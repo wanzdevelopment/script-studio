@@ -62,3 +62,19 @@ export interface RecoverySnapshotSummary {
   baseUpdatedAt: string;
   savedAt: string;
 }
+
+export const DismissRecoveryInputSchema = z.object({
+  entityType: z.enum(["screenplay", "document"]),
+  entityId: z.string().trim().min(1).max(128),
+});
+
+export type DismissRecoveryInput = z.infer<typeof DismissRecoveryInputSchema>;
+
+export interface ExportVaultCopyResultDto {
+  canceled: boolean;
+  destinationPath: string | null;
+  copiedAssetsCount: number;
+  dbSizeBytes: number;
+  integrityOk: boolean;
+  error?: string;
+}

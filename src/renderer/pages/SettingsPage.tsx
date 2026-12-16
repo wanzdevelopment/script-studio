@@ -15,6 +15,7 @@ import type {
 } from "@shared/contracts/vault.contract";
 import { desktopApi } from "@renderer/api/client";
 import { AppShell } from "@renderer/components/layout/AppShell";
+import { BackupRecoveryPanel } from "@renderer/components/settings/BackupRecoveryPanel";
 import { Badge } from "@renderer/components/ui/Badge";
 import { Button } from "@renderer/components/ui/Button";
 import { useAppConfig } from "@renderer/providers/AppConfigProvider";
@@ -312,6 +313,13 @@ export function SettingsPage() {
             </div>
           )}
         </section>
+
+        <BackupRecoveryPanel
+          onVaultRestored={() => {
+            setIntegrityReport(null);
+            setImportReport(null);
+          }}
+        />
       </div>
     </AppShell>
   );

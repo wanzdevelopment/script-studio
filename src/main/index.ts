@@ -6,6 +6,7 @@ import {
 import { getAppConfigStore } from "@main/infrastructure/app-config-store";
 import { logger } from "@main/infrastructure/logger";
 import { registerAllIpcHandlers } from "@main/ipc/register-all";
+import { maybeRunAutoBackup } from "@main/services/backup.service";
 import { vaultService } from "@main/services/vault.service";
 import { installApplicationMenu } from "@main/window/menu-manager";
 import { createMainWindow } from "@main/window/window-manager";
@@ -83,7 +84,7 @@ async function runSmokeTest(): Promise<void> {
         report.infoRes.data.bundledFonts.length > 0 &&
         report?.secRes?.ok === true &&
         report?.secRes?.data?.sandbox === true &&
-        report?.secRes?.data?.allowedChannelCount === 94 &&
+        report?.secRes?.data?.allowedChannelCount === 103 &&
         report?.configRes?.ok === true &&
         typeof report?.configRes?.data?.defaultVaultPath === "string" &&
         report?.vaultStatusRes?.ok === true &&
@@ -139,6 +140,11 @@ function bootstrap(): void {
     if (initialConfig.activeVaultPath) {
       try {
         vaultService.openVault(initialConfig.activeVaultPath);
+        void maybeRunAutoBackup(vaultService, initialConfig).catch((err) => {
+          logger.warn("Backup", "Startup auto-backup check failed", {
+            error: err instanceof Error ? err.message : String(err),
+          });
+        });
       } catch (err) {
         logger.error("Vault", "Failed to auto-open active Vault on startup", {
           vaultPath: initialConfig.activeVaultPath,
@@ -146,6 +152,15 @@ function bootstrap(): void {
         });
       }
     }
+
+    const autoBackupTimer = setInterval(() => {
+      const currentConfig = getAppConfigStore().getConfig();
+      void maybeRunAutoBackup(vaultService, currentConfig).catch((err) => {
+        logger.warn("Backup", "Scheduled auto-backup failed", {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
+    }, 60 * 60 * 1000);
 
     registerAllIpcHandlers();
     installApplicationMenu();
@@ -155,6 +170,10 @@ function bootstrap(): void {
       if (BrowserWindow.getAllWindows().length === 0) {
         createMainWindow({ show: true, persistBounds: true });
       }
+    });
+
+    app.once("before-quit", () => {
+      clearInterval(autoBackupTimer);
     });
   });
 

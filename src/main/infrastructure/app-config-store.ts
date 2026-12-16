@@ -17,9 +17,20 @@ interface StoredAppConfig {
   activeVaultPath: string | null;
   recentVaultPaths: string[];
   windowBounds?: WindowBounds;
+  autoBackupEnabled: boolean;
+  autoBackupIntervalHours: number;
+  maxAutoBackups: number;
 }
 
 const MAX_RECENT_VAULTS = 8;
+
+function clampInt(val: unknown, fallback: number, min: number, max: number): number {
+  if (typeof val !== "number" || !Number.isFinite(val)) return fallback;
+  const rounded = Math.round(val);
+  if (rounded < min) return min;
+  if (rounded > max) return max;
+  return rounded;
+}
 
 function isValidLocale(val: unknown): val is (typeof UI_LOCALES)[number] {
   return typeof val === "string" && (UI_LOCALES as readonly string[]).includes(val);
@@ -47,6 +58,9 @@ export class AppConfigStore {
       sidebarCollapsed: false,
       activeVaultPath: null,
       recentVaultPaths: [],
+      autoBackupEnabled: true,
+      autoBackupIntervalHours: 24,
+      maxAutoBackups: 10,
     };
   }
 
@@ -88,6 +102,22 @@ export class AppConfigStore {
         activeVaultPath,
         recentVaultPaths: uniqueRecent,
         windowBounds: parsedBounds?.success ? parsedBounds.data : undefined,
+        autoBackupEnabled:
+          typeof parsed.autoBackupEnabled === "boolean"
+            ? parsed.autoBackupEnabled
+            : defaults.autoBackupEnabled,
+        autoBackupIntervalHours: clampInt(
+          parsed.autoBackupIntervalHours,
+          defaults.autoBackupIntervalHours,
+          1,
+          168
+        ),
+        maxAutoBackups: clampInt(
+          parsed.maxAutoBackups,
+          defaults.maxAutoBackups,
+          1,
+          100
+        ),
       };
     } catch {
       return defaults;
@@ -119,6 +149,9 @@ export class AppConfigStore {
       recentVaultPaths: [...stored.recentVaultPaths],
       defaultVaultPath: this.defaultVaultPath,
       windowBounds: stored.windowBounds ? { ...stored.windowBounds } : undefined,
+      autoBackupEnabled: stored.autoBackupEnabled,
+      autoBackupIntervalHours: stored.autoBackupIntervalHours,
+      maxAutoBackups: stored.maxAutoBackups,
     };
   }
 
@@ -129,6 +162,15 @@ export class AppConfigStore {
       uiLanguage: patch.uiLanguage ?? current.uiLanguage,
       theme: patch.theme ?? current.theme,
       sidebarCollapsed: patch.sidebarCollapsed ?? current.sidebarCollapsed,
+      autoBackupEnabled: patch.autoBackupEnabled ?? current.autoBackupEnabled,
+      autoBackupIntervalHours:
+        patch.autoBackupIntervalHours !== undefined
+          ? clampInt(patch.autoBackupIntervalHours, current.autoBackupIntervalHours, 1, 168)
+          : current.autoBackupIntervalHours,
+      maxAutoBackups:
+        patch.maxAutoBackups !== undefined
+          ? clampInt(patch.maxAutoBackups, current.maxAutoBackups, 1, 100)
+          : current.maxAutoBackups,
     };
     this.writeAtomic(next);
     return this.getConfig();

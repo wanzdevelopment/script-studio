@@ -8,6 +8,19 @@ import type {
   UpdateAppPreferencesInput,
 } from "@shared/contracts/app-config.contract";
 import type {
+  BackupRecordDto,
+  BackupVerifyResultDto,
+  CreateBackupInput,
+  CreateBackupResultDto,
+  DeleteBackupInput,
+  ExportBackupCopyInput,
+  ExportBackupCopyResultDto,
+  RestoreBackupInput,
+  RestoreBackupResultDto,
+  SelectBackupFileResponseDto,
+  VerifyBackupInput,
+} from "@shared/contracts/backup.contract";
+import type {
   CharacterDetailDto,
   CharacterRelationshipDto,
   ContinuityEntryDto,
@@ -123,6 +136,8 @@ import type {
   SystemInfoResponse,
 } from "@shared/contracts/system.contract";
 import type {
+  DismissRecoveryInput,
+  ExportVaultCopyResultDto,
   LegacyImportInput,
   LegacyImportReport,
   RecoverySnapshotSummary,
@@ -156,6 +171,10 @@ export interface ScriptStudioApi {
       input: LegacyImportInput
     ) => Promise<IpcResult<LegacyImportReport>>;
     listRecovery: () => Promise<IpcResult<RecoverySnapshotSummary[]>>;
+    dismissRecovery: (
+      input: DismissRecoveryInput
+    ) => Promise<IpcResult<{ cleared: true }>>;
+    exportCopy: () => Promise<IpcResult<ExportVaultCopyResultDto>>;
   };
   dashboard: {
     getSummary: () => Promise<IpcResult<DashboardSummaryDto>>;
@@ -378,6 +397,23 @@ export interface ScriptStudioApi {
       input: CommitImportFileInput
     ) => Promise<IpcResult<CommitImportResultDto>>;
   };
+  backups: {
+    list: () => Promise<IpcResult<BackupRecordDto[]>>;
+    create: (
+      input?: CreateBackupInput
+    ) => Promise<IpcResult<CreateBackupResultDto>>;
+    selectFile: () => Promise<IpcResult<SelectBackupFileResponseDto>>;
+    verify: (
+      input: VerifyBackupInput
+    ) => Promise<IpcResult<BackupVerifyResultDto>>;
+    restore: (
+      input: RestoreBackupInput
+    ) => Promise<IpcResult<RestoreBackupResultDto>>;
+    delete: (input: DeleteBackupInput) => Promise<IpcResult<{ deleted: true }>>;
+    exportCopy: (
+      input: ExportBackupCopyInput
+    ) => Promise<IpcResult<ExportBackupCopyResultDto>>;
+  };
 }
 
 const scriptStudioApi: ScriptStudioApi = {
@@ -415,6 +451,9 @@ const scriptStudioApi: ScriptStudioApi = {
     importLegacyDb: (input: LegacyImportInput) =>
       ipcRenderer.invoke(IPC_CHANNELS.VAULT_IMPORT_LEGACY_DB, input),
     listRecovery: () => ipcRenderer.invoke(IPC_CHANNELS.VAULT_LIST_RECOVERY),
+    dismissRecovery: (input: DismissRecoveryInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.VAULT_DISMISS_RECOVERY, input),
+    exportCopy: () => ipcRenderer.invoke(IPC_CHANNELS.VAULT_EXPORT_COPY),
   },
   dashboard: {
     getSummary: () => ipcRenderer.invoke(IPC_CHANNELS.DASHBOARD_GET_SUMMARY),
@@ -596,6 +635,16 @@ const scriptStudioApi: ScriptStudioApi = {
       ipcRenderer.invoke(IPC_CHANNELS.IO_PREVIEW_IMPORT_FILE, input),
     commitImportFile: (input) =>
       ipcRenderer.invoke(IPC_CHANNELS.IO_COMMIT_IMPORT_FILE, input),
+  },
+  backups: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_LIST),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_CREATE, input ?? {}),
+    selectFile: () => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_SELECT_FILE),
+    verify: (input) => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_VERIFY, input),
+    restore: (input) => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_RESTORE, input),
+    delete: (input) => ipcRenderer.invoke(IPC_CHANNELS.BACKUP_DELETE, input),
+    exportCopy: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.BACKUP_EXPORT_COPY, input),
   },
 };
 

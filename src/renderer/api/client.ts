@@ -6,6 +6,17 @@ import type {
   UpdateAppPreferencesInput,
 } from "@shared/contracts/app-config.contract";
 import type {
+  BackupRecordDto,
+  BackupVerifyResultDto,
+  CreateBackupInput,
+  CreateBackupResultDto,
+  ExportBackupCopyResultDto,
+  RestoreBackupInput,
+  RestoreBackupResultDto,
+  SelectBackupFileResponseDto,
+  VerifyBackupInput,
+} from "@shared/contracts/backup.contract";
+import type {
   CharacterDetailDto,
   CharacterRelationshipDto,
   ContinuityEntryDto,
@@ -114,6 +125,8 @@ import type {
   SystemInfoResponse,
 } from "@shared/contracts/system.contract";
 import type {
+  DismissRecoveryInput,
+  ExportVaultCopyResultDto,
   LegacyImportInput,
   LegacyImportReport,
   RecoverySnapshotSummary,
@@ -216,6 +229,16 @@ export const desktopApi = {
     },
     async listRecovery(): Promise<RecoverySnapshotSummary[]> {
       return unwrapIpcResult(await window.scriptStudio.vault.listRecovery());
+    },
+    async dismissRecovery(
+      input: DismissRecoveryInput
+    ): Promise<{ cleared: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.vault.dismissRecovery(input)
+      );
+    },
+    async exportCopy(): Promise<ExportVaultCopyResultDto> {
+      return unwrapIpcResult(await window.scriptStudio.vault.exportCopy());
     },
   },
   dashboard: {
@@ -685,6 +708,33 @@ export const desktopApi = {
     ): Promise<CommitImportResultDto> {
       return unwrapIpcResult(
         await window.scriptStudio.io.commitImportFile(input)
+      );
+    },
+  },
+  backups: {
+    async list(): Promise<BackupRecordDto[]> {
+      return unwrapIpcResult(await window.scriptStudio.backups.list());
+    },
+    async create(input?: CreateBackupInput): Promise<CreateBackupResultDto> {
+      return unwrapIpcResult(await window.scriptStudio.backups.create(input));
+    },
+    async selectFile(): Promise<SelectBackupFileResponseDto> {
+      return unwrapIpcResult(await window.scriptStudio.backups.selectFile());
+    },
+    async verify(input: VerifyBackupInput): Promise<BackupVerifyResultDto> {
+      return unwrapIpcResult(await window.scriptStudio.backups.verify(input));
+    },
+    async restore(input: RestoreBackupInput): Promise<RestoreBackupResultDto> {
+      return unwrapIpcResult(await window.scriptStudio.backups.restore(input));
+    },
+    async delete(backupId: string): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.backups.delete({ backupId })
+      );
+    },
+    async exportCopy(backupId: string): Promise<ExportBackupCopyResultDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.backups.exportCopy({ backupId })
       );
     },
   },
