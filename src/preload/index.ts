@@ -36,6 +36,15 @@ import type {
   UpdateDocumentInput,
   UploadAttachmentInput,
 } from "@shared/contracts/document.contract";
+import type {
+  CommitImportFileInput,
+  CommitImportResultDto,
+  ExportToFileInput,
+  ExportToFileResultDto,
+  ImportPreviewDto,
+  PreviewImportFileInput,
+  SelectImportFileResponseDto,
+} from "@shared/contracts/io.contract";
 import type { IpcResult } from "@shared/contracts/ipc-envelope";
 import type {
   CreateProjectInput,
@@ -357,6 +366,18 @@ export interface ScriptStudioApi {
       projectId: string;
     }) => Promise<IpcResult<ContinuityWarningDto[]>>;
   };
+  io: {
+    exportToFile: (
+      input: ExportToFileInput
+    ) => Promise<IpcResult<ExportToFileResultDto>>;
+    selectImportFile: () => Promise<IpcResult<SelectImportFileResponseDto>>;
+    previewImportFile: (
+      input: PreviewImportFileInput
+    ) => Promise<IpcResult<ImportPreviewDto>>;
+    commitImportFile: (
+      input: CommitImportFileInput
+    ) => Promise<IpcResult<CommitImportResultDto>>;
+  };
 }
 
 const scriptStudioApi: ScriptStudioApi = {
@@ -565,6 +586,16 @@ const scriptStudioApi: ScriptStudioApi = {
     delete: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_DELETE, input),
     checkWarnings: (input) =>
       ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_CHECK_WARNINGS, input),
+  },
+  io: {
+    exportToFile: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IO_EXPORT_TO_FILE, input),
+    selectImportFile: () =>
+      ipcRenderer.invoke(IPC_CHANNELS.IO_SELECT_IMPORT_FILE),
+    previewImportFile: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IO_PREVIEW_IMPORT_FILE, input),
+    commitImportFile: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IO_COMMIT_IMPORT_FILE, input),
   },
 };
 

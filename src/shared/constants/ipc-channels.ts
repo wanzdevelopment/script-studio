@@ -94,6 +94,11 @@ export const IPC_CHANNELS = {
   CONTINUITY_UPDATE: "continuity:update",
   CONTINUITY_DELETE: "continuity:delete",
   CONTINUITY_CHECK_WARNINGS: "continuity:check-warnings",
+  // Phase 8 — Import / Export Engine
+  IO_EXPORT_TO_FILE: "io:export-to-file",
+  IO_SELECT_IMPORT_FILE: "io:select-import-file",
+  IO_PREVIEW_IMPORT_FILE: "io:preview-import-file",
+  IO_COMMIT_IMPORT_FILE: "io:commit-import-file",
 } as const;
 
 export const IPC_EVENTS = {

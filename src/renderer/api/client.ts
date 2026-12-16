@@ -31,6 +31,14 @@ import type {
   UpdateDocumentInput,
   UploadAttachmentInput,
 } from "@shared/contracts/document.contract";
+import type {
+  CommitImportFileInput,
+  CommitImportResultDto,
+  ExportToFileInput,
+  ExportToFileResultDto,
+  ImportPreviewDto,
+  SelectImportFileResponseDto,
+} from "@shared/contracts/io.contract";
 import type { IpcErrorCode, IpcResult } from "@shared/contracts/ipc-envelope";
 import type {
   CreateProjectInput,
@@ -655,6 +663,28 @@ export const desktopApi = {
     async checkWarnings(projectId: string): Promise<ContinuityWarningDto[]> {
       return unwrapIpcResult(
         await window.scriptStudio.continuity.checkWarnings({ projectId })
+      );
+    },
+  },
+  io: {
+    async exportToFile(
+      input: ExportToFileInput
+    ): Promise<ExportToFileResultDto> {
+      return unwrapIpcResult(await window.scriptStudio.io.exportToFile(input));
+    },
+    async selectImportFile(): Promise<SelectImportFileResponseDto> {
+      return unwrapIpcResult(await window.scriptStudio.io.selectImportFile());
+    },
+    async previewImportFile(filePath: string): Promise<ImportPreviewDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.io.previewImportFile({ filePath })
+      );
+    },
+    async commitImportFile(
+      input: CommitImportFileInput
+    ): Promise<CommitImportResultDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.io.commitImportFile(input)
       );
     },
   },

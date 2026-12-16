@@ -5,6 +5,7 @@ import {
   BookOpen,
   Clapperboard,
   Copy,
+  Download,
   FileText,
   ImagePlus,
   Layers,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Trash2,
   Tv,
+  Upload,
   Users,
 } from "lucide-react";
 import type { ProjectDetailDto } from "@shared/contracts/project.contract";
@@ -36,6 +38,8 @@ import {
 } from "@shared/domain/enums";
 import { formatDateShort } from "@shared/utils/format";
 import { desktopApi, readFileAsBase64 } from "@renderer/api/client";
+import { ExportModal } from "@renderer/components/io/ExportModal";
+import { ImportScreenplayModal } from "@renderer/components/io/ImportScreenplayModal";
 import { AppShell } from "@renderer/components/layout/AppShell";
 import { Badge } from "@renderer/components/ui/Badge";
 import { Button } from "@renderer/components/ui/Button";
@@ -101,6 +105,8 @@ export function ProjectDetailPage() {
   const [newDocTitle, setNewDocTitle] = useState("");
   const [newScreenplayOpen, setNewScreenplayOpen] = useState(false);
   const [newScreenplayTitle, setNewScreenplayTitle] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const hydrateForm = useCallback((p: ProjectDetailDto) => {
     setTitle(p.title);
@@ -380,6 +386,24 @@ export function ProjectDetailPage() {
       pageSubtitle={`${dict.projects.types[project.projectType as keyof typeof dict.projects.types] ?? project.projectType} · ${dict.projects.statuses[project.status as keyof typeof dict.projects.statuses] ?? project.status}`}
       headerActions={
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setImportOpen(true)}
+          >
+            <Upload className="h-3.5 w-3.5" />
+            {dict.exportImport.importTitle}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setExportOpen(true)}
+          >
+            <Download className="h-3.5 w-3.5" />
+            {dict.exportImport.exportTitle}
+          </Button>
           <Button
             size="sm"
             variant="secondary"
@@ -1065,6 +1089,21 @@ export function ProjectDetailPage() {
         busy={busy}
         onConfirm={() => void handleMoveToTrash()}
         onCancel={() => setTrashOpen(false)}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        projectId={project.id}
+        screenplayId={primaryScreenplay?.id}
+        defaultScope={primaryScreenplay ? "screenplay" : "project"}
+        onClose={() => setExportOpen(false)}
+      />
+
+      <ImportScreenplayModal
+        open={importOpen}
+        projectId={project.id}
+        currentScreenplayId={primaryScreenplay?.id}
+        onClose={() => setImportOpen(false)}
       />
     </AppShell>
   );

@@ -5,11 +5,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
   Columns2,
+  Download,
   Eye,
   FileText,
   GitCompare,
@@ -25,6 +26,7 @@ import {
   Settings2,
   Sparkles,
   Undo2,
+  Upload,
 } from "lucide-react";
 import type { ScreenplayWorkspaceDto } from "@shared/contracts/screenplay.contract";
 import {
@@ -50,6 +52,8 @@ import { Badge } from "@renderer/components/ui/Badge";
 import { Button } from "@renderer/components/ui/Button";
 import { ConfirmDialog, Modal } from "@renderer/components/ui/Modal";
 import { SaveStatusBadge, type SaveState } from "@renderer/components/ui/SaveStatusBadge";
+import { ExportModal } from "@renderer/components/io/ExportModal";
+import { ImportScreenplayModal } from "@renderer/components/io/ImportScreenplayModal";
 import { useI18n } from "@renderer/providers/I18nProvider";
 import { FindReplaceBar } from "./FindReplaceBar";
 import { FormatSettingsDrawer } from "./FormatSettingsDrawer";
@@ -97,6 +101,7 @@ export function ScreenplayEditorWorkspace({
   initialData: ScreenplayWorkspaceDto;
 }) {
   const { dict } = useI18n();
+  const navigate = useNavigate();
 
   const [workspace, setWorkspace] = useState<ScreenplayWorkspaceDto>(initialData);
   const [title, setTitle] = useState(initialData.screenplay.title);
@@ -147,6 +152,8 @@ export function ScreenplayEditorWorkspace({
   >(undefined);
   const [formatOpen, setFormatOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [deleteSceneTarget, setDeleteSceneTarget] = useState<string | null>(
     null
   );
@@ -1275,6 +1282,22 @@ export function ScreenplayEditorWorkspace({
           </Button>
           <Button
             size="sm"
+            variant="ghost"
+            onClick={() => setImportOpen(true)}
+            title={dict.exportImport.importTitle}
+          >
+            <Upload className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setExportOpen(true)}
+            title={dict.exportImport.exportTitle}
+          >
+            <Download className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
             variant={focusMode ? "secondary" : "ghost"}
             onClick={() => setFocusMode((v) => !v)}
             title={
@@ -1551,6 +1574,34 @@ export function ScreenplayEditorWorkspace({
         danger
         onConfirm={confirmDeleteScene}
         onCancel={() => setDeleteSceneTarget(null)}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        projectId={workspace.project.id}
+        screenplayId={workspace.screenplay.id}
+        defaultScope="screenplay"
+        onClose={() => setExportOpen(false)}
+      />
+
+      <ImportScreenplayModal
+        open={importOpen}
+        projectId={workspace.project.id}
+        currentScreenplayId={workspace.screenplay.id}
+        onClose={() => setImportOpen(false)}
+        onImported={async (importedId) => {
+          if (importedId === workspace.screenplay.id) {
+            const refreshed = await desktopApi.screenplays.get(importedId);
+            setWorkspace(refreshed);
+            setTitle(refreshed.screenplay.title);
+            setElements(refreshed.elements);
+            expectedUpdatedAtRef.current = refreshed.screenplay.updatedAt;
+            isDirtyRef.current = false;
+            setSaveState("saved");
+          } else {
+            navigate(`/projects/${workspace.project.id}/screenplay/${importedId}`);
+          }
+        }}
       />
 
       <Modal

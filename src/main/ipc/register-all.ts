@@ -1,6 +1,7 @@
 import { registerAppConfigIpcHandlers } from "@main/ipc/handlers/app-config.ipc";
 import { registerCharacterContinuityIpcHandlers } from "@main/ipc/handlers/character-continuity.ipc";
 import { registerDocumentIpcHandlers } from "@main/ipc/handlers/documents.ipc";
+import { registerIoIpcHandlers } from "@main/ipc/handlers/io.ipc";
 import { registerProjectIpcHandlers } from "@main/ipc/handlers/projects.ipc";
 import { registerScreenplayIpcHandlers } from "@main/ipc/handlers/screenplay.ipc";
 import { registerSearchArchiveIpcHandlers } from "@main/ipc/handlers/search-archive.ipc";
@@ -24,6 +25,7 @@ export function registerAllIpcHandlers(): void {
   registerSeriesIpcHandlers();
   registerScreenplayIpcHandlers();
   registerCharacterContinuityIpcHandlers();
+  registerIoIpcHandlers();
   registered = true;
   logger.info("IPC", "All IPC handlers registered.");
 }
