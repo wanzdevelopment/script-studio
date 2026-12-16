@@ -1,0 +1,678 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. User
+model User {
+  id                     String   @id @default(cuid())
+  email                  String   @unique
+  passwordHash           String
+  displayName            String
+  uiLanguage             String   @default("vi")
+  defaultWritingLanguage String   @default("vi")
+  defaultScriptFormat    String   @default("international")
+  defaultPaperSize       String   @default("us_letter")
+  defaultFont            String   @default("courier_prime")
+  theme                  String   @default("light")
+  autosaveIntervalSec    Int      @default(5)
+  editorPrefsJson        String   @default("{}")
+  shortcutsJson          String   @default("{}")
+  exportPrefsJson        String   @default("{}")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  workspaces Workspace[]
+}
+
+// 2. Workspace
+model Workspace {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects    Project[]
+  ideas       Idea[]
+  characters  Character[]
+  documents   Document[]
+  notes       Note[]
+  attachments Attachment[]
+  tags        Tag[]
+  exportJobs  ExportJob[]
+  importJobs  ImportJob[]
+
+  @@index([userId])
+}
+
+// 3. Project
+model Project {
+  id                       String    @id @default(cuid())
+  workspaceId              String
+  title                    String
+  projectType              String    @default("feature_film")
+  genre                    String    @default("")
+  writingLanguage          String    @default("vi")
+  targetMarket             String    @default("")
+  scriptFormat             String    @default("international")
+  shortDescription         String    @default("")
+  logline                  String    @default("")
+  status                   String    @default("idea")
+  coverImageAttachmentId   String?
+  structureType            String    @default("three_act")
+  customStructureJson      String    @default("{}")
+  isArchived               Boolean   @default(false)
+  archivedAt               DateTime?
+  deletedAt                DateTime?
+  lastOpenedAt             DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  workspace      Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  settings       ProjectSettings?
+  storyBible     StoryBible?
+  storyElements  StoryElement[]
+  ideas          Idea[]
+  characters     Character[]
+  projectChars   ProjectCharacter[]
+  relationships  CharacterRelationship[]
+  structures     StoryStructure[]
+  beats          StoryBeat[]
+  timelineEvents TimelineEvent[]
+  seasons        Season[]
+  episodes       Episode[]
+  screenplays    Screenplay[]
+  documents      Document[]
+  notes          Note[]
+  attachments    Attachment[]
+  exportJobs     ExportJob[]
+  importJobs     ImportJob[]
+
+  @@index([workspaceId, deletedAt, isArchived])
+  @@index([workspaceId, updatedAt])
+  @@index([workspaceId, status])
+}
+
+// 4. ProjectSettings
+model ProjectSettings {
+  id                         String   @id @default(cuid())
+  projectId                  String   @unique
+  paperSize                  String   @default("us_letter")
+  fontFamily                 String   @default("courier_prime")
+  fontSizePt                 Int      @default(12)
+  lineHeight                 Float    @default(1.0)
+  marginsJson                String   @default("{}")
+  sceneNumberingRule         String   @default("auto_numeric")
+  headingStyleRule           String   @default("uppercase")
+  vietnameseFormatConfigJson String   @default("{}")
+  minutesPerPageEstimate     Float    @default(1.0)
+  customElementsJson         String   @default("[]")
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// 5. Idea
+model Idea {
+  id                    String    @id @default(cuid())
+  workspaceId           String
+  projectId             String?
+  title                 String
+  coreConcept           String    @default("")
+  inspiration           String    @default("")
+  genre                 String    @default("")
+  theme                 String    @default("")
+  notes                 String    @default("")
+  referenceAttachmentId String?
+  isFavorite            Boolean   @default(false)
+  category              String    @default("general")
+  convertedProjectId    String?
+  deletedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  attachments Attachment[]
+
+  @@index([workspaceId, deletedAt])
+  @@index([projectId])
+}
+
+// 6. StoryBible
+model StoryBible {
+  id                  String   @id @default(cuid())
+  projectId           String   @unique
+  worldOverview       String   @default("")
+  spatialSetting      String   @default("")
+  temporalSetting     String   @default("")
+  history             String   @default("")
+  worldRules          String   @default("")
+  culture             String   @default("")
+  society             String   @default("")
+  politics            String   @default("")
+  scienceTech         String   @default("")
+  specialLaws         String   @default("")
+  mainTheme           String   @default("")
+  subThemes           String   @default("")
+  message             String   @default("")
+  ideologicalConflict String   @default("")
+  storyRules          String   @default("")
+  powerLimits         String   @default("")
+  supernaturalLaws    String   @default("")
+  specialConditions   String   @default("")
+  nonNegotiableCanon  String   @default("")
+  customSectionsJson  String   @default("[]")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  storyElements StoryElement[]
+}
+
+// 7. StoryElement
+model StoryElement {
+  id           String    @id @default(cuid())
+  storyBibleId String
+  projectId    String
+  category     String    @default("worldbuilding")
+  title        String
+  summary      String    @default("")
+  content      String    @default("")
+  metadataJson String    @default("{}")
+  sortOrder    Int       @default(0)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  storyBible StoryBible @relation(fields: [storyBibleId], references: [id], onDelete: Cascade)
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  notes      Note[]
+
+  @@index([projectId, category, deletedAt])
+}
+
+// 8. Character
+model Character {
+  id                       String    @id @default(cuid())
+  workspaceId              String
+  projectId                String?
+  name                     String
+  nickname                 String    @default("")
+  age                      String    @default("")
+  gender                   String    @default("")
+  occupation               String    @default("")
+  role                     String    @default("supporting")
+  species                  String    @default("")
+  firstAppearance          String    @default("")
+  physicalProfileJson      String    @default("{}")
+  psychologicalProfileJson String    @default("{}")
+  developmentProfileJson   String    @default("{}")
+  avatarAttachmentId       String?
+  isUniverseShared         Boolean   @default(false)
+  universeTag              String    @default("")
+  deletedAt                DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  workspace           Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project             Project?                @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  projectAppearances  ProjectCharacter[]
+  sourceRelationships CharacterRelationship[] @relation("RelationshipSource")
+  targetRelationships CharacterRelationship[] @relation("RelationshipTarget")
+  sceneAppearances    SceneCharacter[]
+  documents           Document[]
+  notes               Note[]
+  attachments         Attachment[]
+
+  @@index([workspaceId, deletedAt])
+  @@index([projectId, deletedAt])
+}
+
+model ProjectCharacter {
+  id            String   @id @default(cuid())
+  projectId     String
+  characterId   String
+  roleInProject String   @default("")
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, characterId])
+}
+
+// 9. CharacterRelationship
+model CharacterRelationship {
+  id                String   @id @default(cuid())
+  projectId         String
+  sourceCharacterId String
+  targetCharacterId String
+  relationshipType  String   @default("custom")
+  customLabel       String   @default("")
+  description       String   @default("")
+  isBidirectional   Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceCharacter Character @relation("RelationshipSource", fields: [sourceCharacterId], references: [id], onDelete: Cascade)
+  targetCharacter Character @relation("RelationshipTarget", fields: [targetCharacterId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// 10. StoryStructure
+model StoryStructure {
+  id           String   @id @default(cuid())
+  projectId    String
+  episodeId    String?
+  templateType String   @default("three_act")
+  name         String
+  description  String   @default("")
+  sectionsJson String   @default("[]")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  episode Episode?    @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  beats   StoryBeat[]
+
+  @@index([projectId])
+  @@index([episodeId])
+}
+
+// 11. StoryBeat
+model StoryBeat {
+  id               String   @id @default(cuid())
+  projectId        String
+  storyStructureId String?
+  episodeId        String?
+  sceneId          String?
+  sectionKey       String   @default("")
+  title            String
+  description      String   @default("")
+  storyFunction    String   @default("")
+  conflict         String   @default("")
+  emotionalChange  String   @default("")
+  characterIdsJson String   @default("[]")
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  storyStructure StoryStructure? @relation(fields: [storyStructureId], references: [id], onDelete: SetNull)
+  episode        Episode?        @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  scene          Scene?          @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, sortOrder])
+  @@index([storyStructureId])
+  @@index([sceneId])
+}
+
+// 12. TimelineEvent
+model TimelineEvent {
+  id               String   @id @default(cuid())
+  projectId        String
+  episodeId        String?
+  sceneId          String?
+  title            String
+  description      String   @default("")
+  storyDateLabel   String   @default("")
+  chronologyOrder  Int      @default(0)
+  narrativeOrder   Int      @default(0)
+  location         String   @default("")
+  characterIdsJson String   @default("[]")
+  storylineTrack   String   @default("main")
+  notes            String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  project Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  episode Episode? @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  scene   Scene?   @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, chronologyOrder])
+  @@index([projectId, narrativeOrder])
+}
+
+// 13. Season
+model Season {
+  id           String    @id @default(cuid())
+  projectId    String
+  seasonNumber Int       @default(1)
+  title        String
+  logline      String    @default("")
+  synopsis     String    @default("")
+  seasonArc    String    @default("")
+  notes        String    @default("")
+  sortOrder    Int       @default(0)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  episodes Episode[]
+
+  @@index([projectId, deletedAt, sortOrder])
+}
+
+// 14. Episode
+model Episode {
+  id                 String    @id @default(cuid())
+  projectId          String
+  seasonId           String
+  episodeNumber      Int       @default(1)
+  title              String
+  logline            String    @default("")
+  synopsis           String    @default("")
+  mainConflict       String    @default("")
+  characterFocusJson String    @default("[]")
+  storyArc           String    @default("")
+  status             String    @default("idea")
+  notes              String    @default("")
+  sortOrder          Int       @default(0)
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  project        Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  season         Season           @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  screenplays    Screenplay[]
+  structures     StoryStructure[]
+  beats          StoryBeat[]
+  timelineEvents TimelineEvent[]
+  documents      Document[]
+  notesRel       Note[]
+
+  @@index([seasonId, deletedAt, sortOrder])
+  @@index([projectId, deletedAt])
+}
+
+// 15. Screenplay
+model Screenplay {
+  id                  String    @id @default(cuid())
+  projectId           String
+  episodeId           String?
+  title               String
+  formatStandard      String    @default("international")
+  currentVersionId    String?
+  pageCount           Int       @default(0)
+  wordCount           Int       @default(0)
+  sceneCount          Int       @default(0)
+  estimatedRuntimeMin Float     @default(0)
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  project    Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  episode    Episode?            @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  versions   ScreenplayVersion[]
+  scenes     Scene[]
+  elements   ScriptElement[]
+  exportJobs ExportJob[]
+  importJobs ImportJob[]
+
+  @@index([projectId, deletedAt])
+  @@index([episodeId])
+}
+
+// 16. ScreenplayVersion
+model ScreenplayVersion {
+  id            String   @id @default(cuid())
+  screenplayId  String
+  versionNumber Int      @default(1)
+  label         String   @default("Draft 1")
+  notes         String   @default("")
+  isCurrent     Boolean  @default(true)
+  snapshotJson  String   @default("[]")
+  createdAt     DateTime @default(now())
+
+  screenplay Screenplay @relation(fields: [screenplayId], references: [id], onDelete: Cascade)
+
+  @@index([screenplayId, versionNumber])
+}
+
+// 17. Scene
+model Scene {
+  id           String    @id @default(cuid())
+  screenplayId String
+  sceneNumber  String    @default("1")
+  heading      String    @default("")
+  intExt       String    @default("")
+  location     String    @default("")
+  timeOfDay    String    @default("")
+  synopsis     String    @default("")
+  notes        String    @default("")
+  actLabel     String    @default("")
+  sortOrder    Int       @default(0)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  screenplay     Screenplay       @relation(fields: [screenplayId], references: [id], onDelete: Cascade)
+  elements       ScriptElement[]
+  characters     SceneCharacter[]
+  beats          StoryBeat[]
+  timelineEvents TimelineEvent[]
+  documents      Document[]
+  notesRel       Note[]
+
+  @@index([screenplayId, deletedAt, sortOrder])
+}
+
+model SceneCharacter {
+  id          String   @id @default(cuid())
+  sceneId     String
+  characterId String
+  createdAt   DateTime @default(now())
+
+  scene     Scene     @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([sceneId, characterId])
+}
+
+// 18. ScriptElement
+model ScriptElement {
+  id                  String   @id @default(cuid())
+  screenplayId        String
+  sceneId             String?
+  type                String   @default("action")
+  content             String   @default("")
+  sortOrder           Int      @default(0)
+  formattingAttrsJson String   @default("{}")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  screenplay Screenplay @relation(fields: [screenplayId], references: [id], onDelete: Cascade)
+  scene      Scene?     @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+
+  @@index([screenplayId, sortOrder])
+  @@index([sceneId])
+}
+
+// 19. Document
+model Document {
+  id              String    @id @default(cuid())
+  workspaceId     String
+  projectId       String?
+  episodeId       String?
+  characterId     String?
+  sceneId         String?
+  docType         String    @default("custom")
+  title           String
+  content         String    @default("")
+  formatMetaJson  String    @default("{}")
+  currentRevision Int       @default(1)
+  isArchived      Boolean   @default(false)
+  archivedAt      DateTime?
+  deletedAt       DateTime?
+  lastOpenedAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project     Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  episode     Episode?          @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  character   Character?        @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  scene       Scene?            @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+  versions    DocumentVersion[]
+  attachments Attachment[]
+
+  @@index([workspaceId, deletedAt, isArchived])
+  @@index([projectId, deletedAt])
+  @@index([workspaceId, updatedAt])
+}
+
+model DocumentVersion {
+  id            String   @id @default(cuid())
+  documentId    String
+  versionNumber Int      @default(1)
+  label         String   @default("")
+  content       String   @default("")
+  createdAt     DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, versionNumber])
+}
+
+// 20. Note
+model Note {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  projectId      String?
+  episodeId      String?
+  characterId    String?
+  sceneId        String?
+  storyElementId String?
+  title          String
+  content        String    @default("")
+  chapterOrAct   String    @default("")
+  sourceUrl      String    @default("")
+  sourceCitation String    @default("")
+  category       String    @default("general")
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project      Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  episode      Episode?      @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  character    Character?    @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  scene        Scene?        @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+  storyElement StoryElement? @relation(fields: [storyElementId], references: [id], onDelete: SetNull)
+  attachments  Attachment[]
+
+  @@index([workspaceId, deletedAt])
+  @@index([projectId, deletedAt])
+}
+
+// 21. Attachment
+model Attachment {
+  id          String   @id @default(cuid())
+  workspaceId String
+  projectId   String?
+  documentId  String?
+  noteId      String?
+  ideaId      String?
+  characterId String?
+  fileName    String
+  mimeType    String
+  fileSize    Int
+  storagePath String
+  altText     String   @default("")
+  createdAt   DateTime @default(now())
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project   Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  document  Document?  @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  note      Note?      @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  idea      Idea?      @relation(fields: [ideaId], references: [id], onDelete: SetNull)
+  character Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@index([projectId])
+  @@index([documentId])
+}
+
+// 22. Tag
+model Tag {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  color       String   @default("#52525B")
+  createdAt   DateTime @default(now())
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  relations TagRelation[]
+
+  @@unique([workspaceId, name])
+}
+
+// 23. TagRelation
+model TagRelation {
+  id         String   @id @default(cuid())
+  tagId      String
+  entityType String
+  entityId   String
+  createdAt  DateTime @default(now())
+
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([tagId, entityType, entityId])
+  @@index([entityType, entityId])
+}
+
+// 24. ExportJob
+model ExportJob {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  projectId    String?
+  screenplayId String?
+  format       String
+  scope        String    @default("screenplay")
+  status       String    @default("pending")
+  filePath     String    @default("")
+  fileName     String    @default("")
+  errorMessage String    @default("")
+  createdAt    DateTime  @default(now())
+  completedAt  DateTime?
+
+  workspace  Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project    Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  screenplay Screenplay? @relation(fields: [screenplayId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+}
+
+// 25. ImportJob
+model ImportJob {
+  id                String    @id @default(cuid())
+  workspaceId       String
+  projectId         String?
+  screenplayId      String?
+  format            String
+  originalFileName  String
+  status            String    @default("pending")
+  parsedSummaryJson String    @default("{}")
+  errorMessage      String    @default("")
+  createdAt         DateTime  @default(now())
+  completedAt       DateTime?
+
+  workspace  Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project    Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  screenplay Screenplay? @relation(fields: [screenplayId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+}
