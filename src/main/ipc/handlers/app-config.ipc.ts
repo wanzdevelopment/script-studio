@@ -9,6 +9,7 @@ import {
 import { EmptyInputSchema } from "@shared/contracts/system.contract";
 import { getAppConfigStore } from "@main/infrastructure/app-config-store";
 import { registerValidatedHandler } from "@main/ipc/handler-factory";
+import { vaultService } from "@main/services/vault.service";
 
 export function registerAppConfigIpcHandlers(): void {
   registerValidatedHandler(
@@ -61,6 +62,7 @@ export function registerAppConfigIpcHandlers(): void {
     IPC_CHANNELS.APP_OPEN_VAULT_PATH,
     OpenVaultPathInputSchema,
     (input): AppConfigResponse => {
+      vaultService.openVault(input.vaultPath);
       return getAppConfigStore().setActiveVault(input.vaultPath);
     }
   );

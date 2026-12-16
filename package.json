@@ -11,6 +11,7 @@
     "dev:debug": "electron-vite dev -- --inspect=5858 --remote-debugging-port=9222",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test:unit": "vitest run tests/unit",
+    "test:integration": "ELECTRON_RUN_AS_NODE=1 electron ./node_modules/vitest/vitest.mjs run tests/integration",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
     "package:dir": "npm run build && electron-builder --dir",

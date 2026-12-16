@@ -12,6 +12,14 @@ import type {
   SecurityStatusResponse,
   SystemInfoResponse,
 } from "@shared/contracts/system.contract";
+import type {
+  LegacyImportInput,
+  LegacyImportReport,
+  RecoverySnapshotSummary,
+  SelectLegacyDbResponse,
+  VaultIntegrityReport,
+  VaultStatusResponse,
+} from "@shared/contracts/vault.contract";
 
 export class DesktopApiError extends Error {
   readonly code: IpcErrorCode;
@@ -73,6 +81,27 @@ export const desktopApi = {
     },
     onMenuCommand(listener: (command: MenuCommand) => void): () => void {
       return window.scriptStudio.app.onMenuCommand(listener);
+    },
+  },
+  vault: {
+    async getStatus(): Promise<VaultStatusResponse> {
+      return unwrapIpcResult(await window.scriptStudio.vault.getStatus());
+    },
+    async verifyIntegrity(): Promise<VaultIntegrityReport> {
+      return unwrapIpcResult(await window.scriptStudio.vault.verifyIntegrity());
+    },
+    async selectLegacyDb(): Promise<SelectLegacyDbResponse> {
+      return unwrapIpcResult(await window.scriptStudio.vault.selectLegacyDb());
+    },
+    async importLegacyDb(
+      input: LegacyImportInput
+    ): Promise<LegacyImportReport> {
+      return unwrapIpcResult(
+        await window.scriptStudio.vault.importLegacyDb(input)
+      );
+    },
+    async listRecovery(): Promise<RecoverySnapshotSummary[]> {
+      return unwrapIpcResult(await window.scriptStudio.vault.listRecovery());
     },
   },
 };

@@ -1,8 +1,17 @@
 import { app, BrowserWindow } from "electron";
+import {
+  installAssetProtocolHandler,
+  registerAssetProtocolScheme,
+} from "@main/filesystem/asset-protocol";
+import { getAppConfigStore } from "@main/infrastructure/app-config-store";
 import { logger } from "@main/infrastructure/logger";
 import { registerAllIpcHandlers } from "@main/ipc/register-all";
+import { vaultService } from "@main/services/vault.service";
 import { installApplicationMenu } from "@main/window/menu-manager";
 import { createMainWindow } from "@main/window/window-manager";
+
+// Must be called synchronously before app.whenReady()
+registerAssetProtocolScheme();
 
 const isSmokeTest = process.argv.includes("--smoke-test");
 
@@ -41,6 +50,7 @@ async function runSmokeTest(): Promise<void> {
           const infoRes = bridgeExists ? await window.scriptStudio.system.getInfo() : null;
           const secRes = bridgeExists ? await window.scriptStudio.system.getSecurityStatus() : null;
           const configRes = bridgeExists ? await window.scriptStudio.app.getConfig() : null;
+          const vaultStatusRes = bridgeExists ? await window.scriptStudio.vault.getStatus() : null;
           const hasMenuListener = bridgeExists && typeof window.scriptStudio.app.onMenuCommand === "function";
           const renderedText = await waitForRender();
 
@@ -53,6 +63,7 @@ async function runSmokeTest(): Promise<void> {
             infoRes,
             secRes,
             configRes,
+            vaultStatusRes,
             hashRoute: window.location.hash,
             renderedContainsBrand: renderedText.includes("Script Studio"),
           };
@@ -72,9 +83,10 @@ async function runSmokeTest(): Promise<void> {
         report.infoRes.data.bundledFonts.length > 0 &&
         report?.secRes?.ok === true &&
         report?.secRes?.data?.sandbox === true &&
-        report?.secRes?.data?.allowedChannelCount === 7 &&
+        report?.secRes?.data?.allowedChannelCount === 12 &&
         report?.configRes?.ok === true &&
         typeof report?.configRes?.data?.defaultVaultPath === "string" &&
+        report?.vaultStatusRes?.ok === true &&
         report?.renderedContainsBrand === true;
 
       console.log(JSON.stringify({ smokeTestPassed: passed, report }, null, 2));
@@ -118,6 +130,23 @@ function bootstrap(): void {
       return;
     }
 
+    installAssetProtocolHandler(() => {
+      const ctx = vaultService.getActiveContext();
+      return ctx ? { db: ctx.db, assetsDir: ctx.paths.assetsDir } : null;
+    });
+
+    const initialConfig = getAppConfigStore().getConfig();
+    if (initialConfig.activeVaultPath) {
+      try {
+        vaultService.openVault(initialConfig.activeVaultPath);
+      } catch (err) {
+        logger.error("Vault", "Failed to auto-open active Vault on startup", {
+          vaultPath: initialConfig.activeVaultPath,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+
     registerAllIpcHandlers();
     installApplicationMenu();
     createMainWindow({ show: true, persistBounds: true });
@@ -127,6 +156,10 @@ function bootstrap(): void {
         createMainWindow({ show: true, persistBounds: true });
       }
     });
+  });
+
+  app.on("before-quit", () => {
+    vaultService.closeVault();
   });
 
   app.on("window-all-closed", () => {

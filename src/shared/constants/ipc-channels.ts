@@ -6,6 +6,11 @@ export const IPC_CHANNELS = {
   APP_UPDATE_PREFERENCES: "app:update-preferences",
   APP_SELECT_VAULT_DIRECTORY: "app:select-vault-directory",
   APP_OPEN_VAULT_PATH: "app:open-vault-path",
+  VAULT_GET_STATUS: "vault:get-status",
+  VAULT_VERIFY_INTEGRITY: "vault:verify-integrity",
+  VAULT_SELECT_LEGACY_DB: "vault:select-legacy-db",
+  VAULT_IMPORT_LEGACY_DB: "vault:import-legacy-db",
+  VAULT_LIST_RECOVERY: "vault:list-recovery",
 } as const;
 
 export const IPC_EVENTS = {
