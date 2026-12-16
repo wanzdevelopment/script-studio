@@ -8,6 +8,25 @@ import type {
   UpdateAppPreferencesInput,
 } from "@shared/contracts/app-config.contract";
 import type {
+  CharacterDetailDto,
+  CharacterRelationshipDto,
+  ContinuityEntryDto,
+  ContinuityHubDto,
+  ContinuityWarningDto,
+  CreateCharacterInput,
+  CreateContinuityEntryInput,
+  CreateRelationshipInput,
+  DeleteCharacterInput,
+  DeleteContinuityEntryInput,
+  DeleteRelationshipInput,
+  ListContinuityInput,
+  ProjectCharactersHubDto,
+  SyncSceneCharacterLinksInput,
+  UpdateCharacterInput,
+  UpdateContinuityEntryInput,
+  UpdateRelationshipInput,
+} from "@shared/contracts/character-continuity.contract";
+import type {
   ArchiveOverviewDto,
   AttachmentDto,
   CreateDocumentInput,
@@ -297,6 +316,47 @@ export interface ScriptStudioApi {
       input: ClearScreenplayRecoveryInput
     ) => Promise<IpcResult<{ cleared: true }>>;
   };
+  characters: {
+    listProject: (input: {
+      projectId: string;
+    }) => Promise<IpcResult<ProjectCharactersHubDto>>;
+    create: (
+      input: CreateCharacterInput
+    ) => Promise<IpcResult<CharacterDetailDto>>;
+    update: (
+      input: UpdateCharacterInput
+    ) => Promise<IpcResult<CharacterDetailDto>>;
+    delete: (
+      input: DeleteCharacterInput
+    ) => Promise<IpcResult<{ deleted: true; unlinkedOnly: boolean }>>;
+    syncSceneLinks: (
+      input: SyncSceneCharacterLinksInput
+    ) => Promise<IpcResult<{ sceneId: string; characterIds: string[] }>>;
+    createRelationship: (
+      input: CreateRelationshipInput
+    ) => Promise<IpcResult<CharacterRelationshipDto>>;
+    updateRelationship: (
+      input: UpdateRelationshipInput
+    ) => Promise<IpcResult<CharacterRelationshipDto>>;
+    deleteRelationship: (
+      input: DeleteRelationshipInput
+    ) => Promise<IpcResult<{ deleted: true }>>;
+  };
+  continuity: {
+    list: (input: ListContinuityInput) => Promise<IpcResult<ContinuityHubDto>>;
+    create: (
+      input: CreateContinuityEntryInput
+    ) => Promise<IpcResult<ContinuityEntryDto>>;
+    update: (
+      input: UpdateContinuityEntryInput
+    ) => Promise<IpcResult<ContinuityEntryDto>>;
+    delete: (
+      input: DeleteContinuityEntryInput
+    ) => Promise<IpcResult<{ deleted: true }>>;
+    checkWarnings: (input: {
+      projectId: string;
+    }) => Promise<IpcResult<ContinuityWarningDto[]>>;
+  };
 }
 
 const scriptStudioApi: ScriptStudioApi = {
@@ -479,6 +539,32 @@ const scriptStudioApi: ScriptStudioApi = {
       ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_WRITE_RECOVERY, input),
     clearRecovery: (input) =>
       ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_CLEAR_RECOVERY, input),
+  },
+  characters: {
+    listProject: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_LIST_PROJECT, input),
+    create: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_CREATE, input),
+    update: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_UPDATE, input),
+    delete: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_DELETE, input),
+    syncSceneLinks: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_SYNC_SCENE_LINKS, input),
+    createRelationship: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_RELATIONSHIP_CREATE, input),
+    updateRelationship: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_RELATIONSHIP_UPDATE, input),
+    deleteRelationship: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CHARACTERS_RELATIONSHIP_DELETE, input),
+  },
+  continuity: {
+    list: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_LIST, input),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_CREATE, input),
+    update: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_UPDATE, input),
+    delete: (input) => ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_DELETE, input),
+    checkWarnings: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.CONTINUITY_CHECK_WARNINGS, input),
   },
 };
 

@@ -13,10 +13,12 @@ import { useI18n } from "@renderer/providers/I18nProvider";
 export function SceneInspector({
   scene,
   settings,
+  projectCharacters,
   onSaveSceneMeta,
 }: {
   scene: ClientScene | null;
   settings: ScreenplaySettingsResolved;
+  projectCharacters: Array<{ id: string; name: string }>;
   onSaveSceneMeta: (
     sceneId: string,
     payload: {
@@ -27,6 +29,7 @@ export function SceneInspector({
       actLabel: string;
       synopsis: string;
       notes: string;
+      characterIds: string[];
     }
   ) => Promise<void>;
 }) {
@@ -38,6 +41,7 @@ export function SceneInspector({
   const [actLabel, setActLabel] = useState("");
   const [synopsis, setSynopsis] = useState("");
   const [notes, setNotes] = useState("");
+  const [characterIds, setCharacterIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -49,6 +53,7 @@ export function SceneInspector({
     setActLabel(scene.actLabel);
     setSynopsis(scene.synopsis);
     setNotes(scene.notes);
+    setCharacterIds(scene.characterIds || []);
   }, [scene]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -64,6 +69,7 @@ export function SceneInspector({
         actLabel: actLabel.trim(),
         synopsis: synopsis.trim(),
         notes: notes.trim(),
+        characterIds,
       });
     } finally {
       setSaving(false);
@@ -129,6 +135,39 @@ export function SceneInspector({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
+
+          {projectCharacters.length > 0 && (
+            <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+              <div className="text-xs font-medium text-[var(--text-secondary)]">
+                {dict.editor.inspector.charactersInScene}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {projectCharacters.map((ch) => {
+                  const active = characterIds.includes(ch.id);
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() =>
+                        setCharacterIds((prev) =>
+                          active
+                            ? prev.filter((x) => x !== ch.id)
+                            : [...prev, ch.id]
+                        )
+                      }
+                      className={`cursor-pointer rounded border px-2 py-0.5 text-[11px] ${
+                        active
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] font-medium text-[var(--accent-primary)]"
+                          : "border-[var(--border-subtle)] text-[var(--text-muted)]"
+                      }`}
+                    >
+                      {ch.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <Button
             type="submit"

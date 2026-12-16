@@ -501,6 +501,7 @@ export interface Dictionary {
       loglineSynopsis: string;
       storyBible: string;
       characters: string;
+      continuity: string;
       structure: string;
       beatSheet: string;
       timeline: string;
@@ -659,6 +660,18 @@ export interface Dictionary {
         professional: string;
         custom: string;
       };
+      unlinkFromProject: string;
+      avatarRemove: string;
+      roles: {
+        protagonist: string;
+        antagonist: string;
+        deuteragonist: string;
+        supporting: string;
+        mentor: string;
+        comic_relief: string;
+        minor: string;
+        other: string;
+      };
     };
     structure: {
       title: string;
@@ -721,6 +734,57 @@ export interface Dictionary {
       tagsPlaceholder: string;
       emptyDesc: string;
     };
+  };
+  continuity: {
+    title: string;
+    subtitle: string;
+    newEntry: string;
+    titleLabel: string;
+    detailsLabel: string;
+    categoryLabel: string;
+    statusLabel: string;
+    severityLabel: string;
+    linkedScene: string;
+    linkedCharacter: string;
+    linkedEpisode: string;
+    linkedSeason: string;
+    markResolved: string;
+    reopen: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    categories: {
+      prop: string;
+      costume: string;
+      makeup: string;
+      location: string;
+      timeline: string;
+      character_state: string;
+      dialogue: string;
+      plot_thread: string;
+      other: string;
+    };
+    statuses: {
+      open: string;
+      in_review: string;
+      resolved: string;
+    };
+    severities: {
+      low: string;
+      medium: string;
+      high: string;
+      critical: string;
+    };
+    matrixTitle: string;
+    matrixSubtitle: string;
+    noMatrixData: string;
+    checkerTitle: string;
+    checkerDesc: string;
+    runCheck: string;
+    noWarnings: string;
+    unregisteredCueWarning: string;
+    registerCharacterAction: string;
+    highSeverityOpenWarning: string;
+    timelineMismatchWarning: string;
   };
   series: {
     hubTitle: string;

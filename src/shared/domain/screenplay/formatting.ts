@@ -430,8 +430,7 @@ export function getDualDialogueColumnGeometry(
 export function normalizeCharacterCueName(raw: string): string {
   return raw
     .trim()
-    .replace(/\s*\(CONT['’]?D\)\s*$/i, "")
-    .replace(/\s*\(TIẾP THEO\)\s*$/i, "")
+    .replace(/(?:\s*\([^)]*\))+\s*$/g, "")
     .trim();
 }
 

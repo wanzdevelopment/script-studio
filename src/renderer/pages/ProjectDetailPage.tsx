@@ -9,8 +9,10 @@ import {
   ImagePlus,
   Layers,
   Plus,
+  ShieldCheck,
   Trash2,
   Tv,
+  Users,
 } from "lucide-react";
 import type { ProjectDetailDto } from "@shared/contracts/project.contract";
 import {
@@ -437,6 +439,24 @@ export function ProjectDetailPage() {
               <Button size="sm" variant="secondary" className="w-full justify-start">
                 <BookOpen className="h-3.5 w-3.5" />
                 {dict.nav.storyDevelopment}
+              </Button>
+            </Link>
+            <Link
+              to={`/projects/${project.id}/story?tab=characters`}
+              className="block"
+            >
+              <Button size="sm" variant="secondary" className="w-full justify-start">
+                <Users className="h-3.5 w-3.5" />
+                {dict.story.tabs.characters}
+              </Button>
+            </Link>
+            <Link
+              to={`/projects/${project.id}/story?tab=continuity`}
+              className="block"
+            >
+              <Button size="sm" variant="secondary" className="w-full justify-start">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {dict.story.tabs.continuity}
               </Button>
             </Link>
             {isEpisodic && (

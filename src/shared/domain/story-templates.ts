@@ -12,6 +12,46 @@ export const RELATIONSHIP_TYPES = [
 ] as const;
 export type RelationshipType = (typeof RELATIONSHIP_TYPES)[number];
 
+export const CHARACTER_ROLES = [
+  "protagonist",
+  "antagonist",
+  "deuteragonist",
+  "supporting",
+  "mentor",
+  "comic_relief",
+  "minor",
+  "other",
+] as const;
+export type CharacterRole = (typeof CHARACTER_ROLES)[number];
+
+export const CONTINUITY_CATEGORIES = [
+  "prop",
+  "costume",
+  "makeup",
+  "location",
+  "timeline",
+  "character_state",
+  "dialogue",
+  "plot_thread",
+  "other",
+] as const;
+export type ContinuityCategory = (typeof CONTINUITY_CATEGORIES)[number];
+
+export const CONTINUITY_STATUSES = [
+  "open",
+  "in_review",
+  "resolved",
+] as const;
+export type ContinuityStatus = (typeof CONTINUITY_STATUSES)[number];
+
+export const CONTINUITY_SEVERITIES = [
+  "low",
+  "medium",
+  "high",
+  "critical",
+] as const;
+export type ContinuitySeverity = (typeof CONTINUITY_SEVERITIES)[number];
+
 export const STORY_ELEMENT_CATEGORIES = [
   "worldbuilding",
   "theme",

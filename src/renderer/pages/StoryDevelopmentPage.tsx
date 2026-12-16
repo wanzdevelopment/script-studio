@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowDown,
   ArrowLeft,
@@ -27,6 +27,8 @@ import {
 import { formatDateTime } from "@shared/utils/format";
 import { desktopApi } from "@renderer/api/client";
 import { AppShell } from "@renderer/components/layout/AppShell";
+import { CharactersPanel } from "@renderer/components/story/CharactersPanel";
+import { ContinuityPanel } from "@renderer/components/story/ContinuityPanel";
 import { Badge } from "@renderer/components/ui/Badge";
 import { Button } from "@renderer/components/ui/Button";
 import {
@@ -40,20 +42,40 @@ import { useI18n } from "@renderer/providers/I18nProvider";
 type StoryTab =
   | "synopsis"
   | "bible"
+  | "characters"
+  | "continuity"
   | "arcs"
   | "structure"
   | "beats"
   | "timeline"
   | "notes";
 
+const VALID_STORY_TABS = new Set<StoryTab>([
+  "synopsis",
+  "bible",
+  "characters",
+  "continuity",
+  "arcs",
+  "structure",
+  "beats",
+  "timeline",
+  "notes",
+]);
+
 export function StoryDevelopmentPage() {
   const { id: projectId } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const { dict, locale } = useI18n();
   const isVi = locale === "vi";
 
+  const initialTabParam = searchParams.get("tab") as StoryTab | null;
   const [hub, setHub] = useState<StoryHubOverviewDto | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<StoryTab>("synopsis");
+  const [tab, setTab] = useState<StoryTab>(
+    initialTabParam && VALID_STORY_TABS.has(initialTabParam)
+      ? initialTabParam
+      : "synopsis"
+  );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -458,6 +480,8 @@ export function StoryDevelopmentPage() {
             [
               ["synopsis", dict.story.tabs.loglineSynopsis],
               ["bible", dict.story.tabs.storyBible],
+              ["characters", dict.story.tabs.characters],
+              ["continuity", dict.story.tabs.continuity],
               ["arcs", isVi ? "Tuyến truyện (Arcs)" : "Story Arcs"],
               ["structure", dict.story.tabs.structure],
               ["beats", dict.story.tabs.beatSheet],
@@ -1101,6 +1125,16 @@ export function StoryDevelopmentPage() {
               ))}
             </div>
           </div>
+        )}
+
+        {/* Characters & Relationship Graph */}
+        {tab === "characters" && (
+          <CharactersPanel projectId={hub.project.id} />
+        )}
+
+        {/* Continuity Tracker & Matrix */}
+        {tab === "continuity" && (
+          <ContinuityPanel projectId={hub.project.id} />
         )}
 
         {/* 7. Notes & Research */}

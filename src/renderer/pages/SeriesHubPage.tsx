@@ -14,6 +14,7 @@ import type {
 } from "@shared/contracts/series.contract";
 import { desktopApi } from "@renderer/api/client";
 import { AppShell } from "@renderer/components/layout/AppShell";
+import { ContinuityPanel } from "@renderer/components/story/ContinuityPanel";
 import { Badge } from "@renderer/components/ui/Badge";
 import { Button } from "@renderer/components/ui/Button";
 import { TextInput } from "@renderer/components/ui/FormFields";
@@ -26,6 +27,9 @@ export function SeriesHubPage() {
 
   const [hub, setHub] = useState<SeriesHubDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [seriesTab, setSeriesTab] = useState<"episodes" | "continuity">(
+    "episodes"
+  );
   const [seasonTitle, setSeasonTitle] = useState("");
   const [epTitleBySeason, setEpTitleBySeason] = useState<Record<string, string>>(
     {}
@@ -154,8 +158,37 @@ export function SeriesHubPage() {
           </div>
         )}
 
-        <form
-          onSubmit={(e) => void handleAddSeason(e)}
+        <div className="flex gap-2 border-b border-[var(--border-subtle)] pb-2">
+          <button
+            type="button"
+            onClick={() => setSeriesTab("episodes")}
+            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium ${
+              seriesTab === "episodes"
+                ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+            }`}
+          >
+            {dict.series.episodesBoardTab}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSeriesTab("continuity")}
+            className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium ${
+              seriesTab === "continuity"
+                ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+            }`}
+          >
+            {dict.series.continuityTab}
+          </button>
+        </div>
+
+        {seriesTab === "continuity" ? (
+          <ContinuityPanel projectId={hub.project.id} />
+        ) : (
+          <>
+            <form
+              onSubmit={(e) => void handleAddSeason(e)}
           className="flex flex-wrap gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
         >
           <div className="min-w-[220px] flex-1">
@@ -305,6 +338,8 @@ export function SeriesHubPage() {
             )}
           </section>
         ))}
+          </>
+        )}
       </div>
     </AppShell>
   );

@@ -955,15 +955,27 @@ export function ScreenplayEditorWorkspace({
         actLabel: string;
         synopsis: string;
         notes: string;
+        characterIds: string[];
       }
     ) => {
       if (isDirtyRef.current) {
         await performSave();
       }
+      await desktopApi.characters.syncSceneLinks({
+        screenplayId: workspace.screenplay.id,
+        sceneId,
+        characterIds: payload.characterIds,
+      });
       const nextWs = await desktopApi.screenplays.updateScene({
         screenplayId: workspace.screenplay.id,
         sceneId,
-        ...payload,
+        sceneNumber: payload.sceneNumber,
+        intExt: payload.intExt,
+        location: payload.location,
+        timeOfDay: payload.timeOfDay,
+        actLabel: payload.actLabel,
+        synopsis: payload.synopsis,
+        notes: payload.notes,
       });
       setWorkspace(nextWs);
       setElements(nextWs.elements);
@@ -1380,6 +1392,7 @@ export function ScreenplayEditorWorkspace({
             <SceneInspector
               scene={activeScene}
               settings={settings}
+              projectCharacters={workspace.projectCharacters}
               onSaveSceneMeta={handleSaveSceneMeta}
             />
           </aside>

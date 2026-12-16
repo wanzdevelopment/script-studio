@@ -80,6 +80,20 @@ export const IPC_CHANNELS = {
   SCREENPLAYS_COMPARE_VERSIONS: "screenplays:compare-versions",
   SCREENPLAYS_WRITE_RECOVERY: "screenplays:write-recovery",
   SCREENPLAYS_CLEAR_RECOVERY: "screenplays:clear-recovery",
+  // Phase 7 — Character Database & Continuity
+  CHARACTERS_LIST_PROJECT: "characters:list-project",
+  CHARACTERS_CREATE: "characters:create",
+  CHARACTERS_UPDATE: "characters:update",
+  CHARACTERS_DELETE: "characters:delete",
+  CHARACTERS_SYNC_SCENE_LINKS: "characters:sync-scene-links",
+  CHARACTERS_RELATIONSHIP_CREATE: "characters:relationship-create",
+  CHARACTERS_RELATIONSHIP_UPDATE: "characters:relationship-update",
+  CHARACTERS_RELATIONSHIP_DELETE: "characters:relationship-delete",
+  CONTINUITY_LIST: "continuity:list",
+  CONTINUITY_CREATE: "continuity:create",
+  CONTINUITY_UPDATE: "continuity:update",
+  CONTINUITY_DELETE: "continuity:delete",
+  CONTINUITY_CHECK_WARNINGS: "continuity:check-warnings",
 } as const;
 
 export const IPC_EVENTS = {

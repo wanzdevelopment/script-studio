@@ -68,6 +68,7 @@ import {
   readRecoverySnapshot,
   writeRecoverySnapshot,
 } from "@main/filesystem/recovery-journal";
+import { autoSyncSpokenCharactersForScreenplayTx } from "@main/services/character.service";
 import type { ActiveVaultContext } from "@main/services/vault.service";
 
 export function normalizeElementType(raw: string): ScriptElementType {
@@ -893,6 +894,7 @@ export function saveScreenplayContent(
       input.elements,
       { title: input.title }
     );
+    autoSyncSpokenCharactersForScreenplayTx(ctx, proj.id, sp.id);
   });
 
   // Clear crash recovery file after successful persistent save

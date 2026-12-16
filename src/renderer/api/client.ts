@@ -6,6 +6,22 @@ import type {
   UpdateAppPreferencesInput,
 } from "@shared/contracts/app-config.contract";
 import type {
+  CharacterDetailDto,
+  CharacterRelationshipDto,
+  ContinuityEntryDto,
+  ContinuityHubDto,
+  ContinuityWarningDto,
+  CreateCharacterInput,
+  CreateContinuityEntryInput,
+  CreateRelationshipInput,
+  ListContinuityInput,
+  ProjectCharactersHubDto,
+  SyncSceneCharacterLinksInput,
+  UpdateCharacterInput,
+  UpdateContinuityEntryInput,
+  UpdateRelationshipInput,
+} from "@shared/contracts/character-continuity.contract";
+import type {
   ArchiveOverviewDto,
   AttachmentDto,
   CreateDocumentInput,
@@ -561,6 +577,84 @@ export const desktopApi = {
     async clearRecovery(screenplayId: string): Promise<{ cleared: true }> {
       return unwrapIpcResult(
         await window.scriptStudio.screenplays.clearRecovery({ screenplayId })
+      );
+    },
+  },
+  characters: {
+    async listProject(projectId: string): Promise<ProjectCharactersHubDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.characters.listProject({ projectId })
+      );
+    },
+    async create(input: CreateCharacterInput): Promise<CharacterDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.characters.create(input));
+    },
+    async update(input: UpdateCharacterInput): Promise<CharacterDetailDto> {
+      return unwrapIpcResult(await window.scriptStudio.characters.update(input));
+    },
+    async delete(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true; unlinkedOnly: boolean }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.characters.delete({ projectId, id })
+      );
+    },
+    async syncSceneLinks(
+      input: SyncSceneCharacterLinksInput
+    ): Promise<{ sceneId: string; characterIds: string[] }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.characters.syncSceneLinks(input)
+      );
+    },
+    async createRelationship(
+      input: CreateRelationshipInput
+    ): Promise<CharacterRelationshipDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.characters.createRelationship(input)
+      );
+    },
+    async updateRelationship(
+      input: UpdateRelationshipInput
+    ): Promise<CharacterRelationshipDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.characters.updateRelationship(input)
+      );
+    },
+    async deleteRelationship(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.characters.deleteRelationship({
+          projectId,
+          id,
+        })
+      );
+    },
+  },
+  continuity: {
+    async list(input: ListContinuityInput): Promise<ContinuityHubDto> {
+      return unwrapIpcResult(await window.scriptStudio.continuity.list(input));
+    },
+    async create(
+      input: CreateContinuityEntryInput
+    ): Promise<ContinuityEntryDto> {
+      return unwrapIpcResult(await window.scriptStudio.continuity.create(input));
+    },
+    async update(
+      input: UpdateContinuityEntryInput
+    ): Promise<ContinuityEntryDto> {
+      return unwrapIpcResult(await window.scriptStudio.continuity.update(input));
+    },
+    async delete(projectId: string, id: string): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.continuity.delete({ projectId, id })
+      );
+    },
+    async checkWarnings(projectId: string): Promise<ContinuityWarningDto[]> {
+      return unwrapIpcResult(
+        await window.scriptStudio.continuity.checkWarnings({ projectId })
       );
     },
   },
