@@ -1,4 +1,5 @@
 import { app, BrowserWindow } from "electron";
+import { runElectronE2eSuite } from "@main/e2e/e2e-runner";
 import {
   installAssetProtocolHandler,
   registerAssetProtocolScheme,
@@ -15,6 +16,7 @@ import { createMainWindow } from "@main/window/window-manager";
 registerAssetProtocolScheme();
 
 const isSmokeTest = process.argv.includes("--smoke-test");
+const isE2eTest = process.argv.includes("--e2e-test");
 
 async function runSmokeTest(): Promise<void> {
   registerAllIpcHandlers();
@@ -102,7 +104,7 @@ async function runSmokeTest(): Promise<void> {
 }
 
 function bootstrap(): void {
-  if (!isSmokeTest) {
+  if (!isSmokeTest && !isE2eTest) {
     const gotLock = app.requestSingleInstanceLock();
     if (!gotLock) {
       app.quit();
@@ -124,10 +126,16 @@ function bootstrap(): void {
       arch: process.arch,
       electron: process.versions.electron,
       isSmokeTest,
+      isE2eTest,
     });
 
     if (isSmokeTest) {
       await runSmokeTest();
+      return;
+    }
+
+    if (isE2eTest) {
+      await runElectronE2eSuite();
       return;
     }
 

@@ -1,4 +1,5 @@
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, screen, session, shell } from "electron";
 import { BRAND_CONFIG } from "@shared/config/brand";
 import type { WindowBounds } from "@shared/contracts/app-config.contract";
@@ -15,7 +16,7 @@ export const MAIN_WINDOW_SECURITY_FLAGS = {
 
 let cspHookInstalled = false;
 
-function buildContentSecurityPolicy(isDevServer: boolean): string {
+export function buildContentSecurityPolicy(isDevServer: boolean): string {
   if (isDevServer) {
     return [
       "default-src 'self' http://localhost:*",
@@ -50,6 +51,12 @@ function installSecurityHeaders(): void {
   const isDevServer = !app.isPackaged && Boolean(process.env["ELECTRON_RENDERER_URL"]);
   const cspHeader = buildContentSecurityPolicy(isDevServer);
 
+  session.defaultSession.setPermissionRequestHandler(
+    (_webContents, _permission, callback) => {
+      callback(false);
+    }
+  );
+
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     const responseHeaders = { ...(details.responseHeaders ?? {}) };
     responseHeaders["Content-Security-Policy"] = [cspHeader];
@@ -58,13 +65,37 @@ function installSecurityHeaders(): void {
   });
 }
 
-function isSafeExternalUrl(rawUrl: string): boolean {
+export function isSafeExternalUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
   } catch {
     return false;
   }
+}
+
+export function isAllowedNavigationTarget(
+  targetUrl: string,
+  rendererFileUrl: string,
+  devServerUrl?: string
+): boolean {
+  if (devServerUrl && devServerUrl.trim().length > 0) {
+    try {
+      const targetParsed = new URL(targetUrl);
+      const devParsed = new URL(devServerUrl);
+      if (targetParsed.origin === devParsed.origin) {
+        return true;
+      }
+    } catch {
+      // Reject malformed URLs
+    }
+  }
+
+  return (
+    targetUrl === rendererFileUrl ||
+    targetUrl.startsWith(`${rendererFileUrl}#`) ||
+    targetUrl.startsWith(`${rendererFileUrl}?`)
+  );
 }
 
 function getSafeInitialBounds(stored?: WindowBounds): {
@@ -179,15 +210,21 @@ export function createMainWindow(options?: {
     }
   });
 
-  // Prevent in-app navigation to arbitrary external URLs
+  const rendererHtmlPath = path.join(__dirname, "../renderer/index.html");
+  const rendererFileUrl = pathToFileURL(rendererHtmlPath).href;
+
+  // Prevent in-app navigation to arbitrary URLs or unrelated local files
   win.webContents.on("will-navigate", (event, targetUrl) => {
     const devUrl = process.env["ELECTRON_RENDERER_URL"];
-    const isAllowedDev = devUrl ? targetUrl.startsWith(devUrl) : false;
-    const isAllowedLocalFile = targetUrl.startsWith("file://");
-    if (!isAllowedDev && !isAllowedLocalFile) {
+    if (!isAllowedNavigationTarget(targetUrl, rendererFileUrl, devUrl)) {
       event.preventDefault();
       logger.warn("Security", `Blocked unexpected navigation to: ${targetUrl}`);
     }
+  });
+
+  win.webContents.on("will-attach-webview", (event) => {
+    event.preventDefault();
+    logger.warn("Security", "Blocked webview attachment attempt");
   });
 
   // Route external links safely to OS default browser
@@ -204,7 +241,7 @@ export function createMainWindow(options?: {
   if (!app.isPackaged && devServerUrl) {
     void win.loadURL(devServerUrl);
   } else {
-    void win.loadFile(path.join(__dirname, "../renderer/index.html"));
+    void win.loadFile(rendererHtmlPath);
   }
 
   return win;

@@ -1,0 +1,60 @@
+name: Cross-Platform Build & Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  verify-and-package-dir:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS Intel (x64)
+            os: macos-15-intel
+            package_cmd: npx electron-builder --dir --mac --x64
+          - name: macOS Apple Silicon (arm64)
+            os: macos-15
+            package_cmd: npx electron-builder --dir --mac --arm64
+          - name: Windows (x64)
+            os: windows-latest
+            package_cmd: npx electron-builder --dir --win --x64
+
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies and rebuild native SQLite for Electron ABI
+        run: npm ci
+
+      - name: Typecheck Main, Preload, Shared, and Renderer
+        run: npm run typecheck
+
+      - name: Run Unit Tests
+        run: npm run test:unit
+
+      - name: Run Integration Tests (Electron Node ABI + SQLite)
+        run: npm run test:integration
+
+      - name: Build Production Bundles
+        run: npm run build
+
+      - name: Run Automated Electron E2E Suite
+        run: npm run test:e2e
+
+      - name: Package Unpacked App Directory (Unsigned Dry-Run)
+        run: ${{ matrix.package_cmd }}
