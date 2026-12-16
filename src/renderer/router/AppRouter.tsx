@@ -5,10 +5,10 @@ import { DocumentEditorPage } from "@renderer/pages/DocumentEditorPage";
 import { DocumentsListPage } from "@renderer/pages/DocumentsListPage";
 import { GlobalSearchPage } from "@renderer/pages/GlobalSearchPage";
 import { IdeaBankPage } from "@renderer/pages/IdeaBankPage";
-import { ModulePlaceholderPage } from "@renderer/pages/ModulePlaceholderPage";
 import { NewProjectPage } from "@renderer/pages/NewProjectPage";
 import { ProjectDetailPage } from "@renderer/pages/ProjectDetailPage";
 import { ProjectsListPage } from "@renderer/pages/ProjectsListPage";
+import { ScreenplayEditorPage } from "@renderer/pages/ScreenplayEditorPage";
 import { SeriesHubPage } from "@renderer/pages/SeriesHubPage";
 import { SettingsPage } from "@renderer/pages/SettingsPage";
 import { StoryDevelopmentPage } from "@renderer/pages/StoryDevelopmentPage";
@@ -51,18 +51,9 @@ export function AppRouter() {
         <Route path="/search" element={<GlobalSearchPage />} />
         <Route path="/settings" element={<SettingsPage />} />
 
-        {/* Phase 6 Routed Placeholder */}
         <Route
           path="/projects/:id/screenplay/:screenplayId"
-          element={
-            <ModulePlaceholderPage
-              titleVi="Trình soạn thảo Kịch bản Chuyên nghiệp"
-              titleEn="Professional Screenplay Editor"
-              phaseLabel="Phase 6 · Screenplay Editor & Pagination Engine"
-              descriptionVi="Trình soạn thảo kịch bản chuẩn Hollywood/Việt Nam, Dual Dialogue và Pagination Engine sẽ được kích hoạt ở Phase 6."
-              descriptionEn="International/Vietnamese Screenplay Editor, Dual Dialogue & Pagination Engine will be activated in Phase 6."
-            />
-          }
+          element={<ScreenplayEditorPage />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

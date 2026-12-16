@@ -29,6 +29,20 @@ import type {
   GlobalSearchResponseDto,
 } from "@shared/contracts/search.contract";
 import type {
+  CompareScreenplayResultDto,
+  CompareScreenplayVersionsInput,
+  CreateScreenplayInput,
+  CreateScreenplayVersionInput,
+  ReorderScenesInput,
+  RestoreScreenplayVersionInput,
+  SaveScreenplayContentInput,
+  SaveScreenplayContentResultDto,
+  ScreenplayVersionDetailDto,
+  ScreenplayWorkspaceDto,
+  UpdateSceneMetaInput,
+  WriteScreenplayRecoveryInput,
+} from "@shared/contracts/screenplay.contract";
+import type {
   CreateEpisodeInput,
   CreateSeasonInput,
   EpisodeSummaryDto,
@@ -472,6 +486,81 @@ export const desktopApi = {
     ): Promise<EpisodeSummaryDto[]> {
       return unwrapIpcResult(
         await window.scriptStudio.series.reorderEpisodes(input)
+      );
+    },
+  },
+  screenplays: {
+    async create(input: CreateScreenplayInput): Promise<ScreenplayWorkspaceDto> {
+      return unwrapIpcResult(await window.scriptStudio.screenplays.create(input));
+    },
+    async get(screenplayId: string): Promise<ScreenplayWorkspaceDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.get({ screenplayId })
+      );
+    },
+    async saveContent(
+      input: SaveScreenplayContentInput
+    ): Promise<SaveScreenplayContentResultDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.saveContent(input)
+      );
+    },
+    async updateScene(
+      input: UpdateSceneMetaInput
+    ): Promise<ScreenplayWorkspaceDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.updateScene(input)
+      );
+    },
+    async reorderScenes(
+      input: ReorderScenesInput
+    ): Promise<ScreenplayWorkspaceDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.reorderScenes(input)
+      );
+    },
+    async listVersions(
+      screenplayId: string,
+      includeSnapshot = false
+    ): Promise<ScreenplayVersionDetailDto[]> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.listVersions({
+          screenplayId,
+          includeSnapshot,
+        })
+      );
+    },
+    async createVersion(
+      input: CreateScreenplayVersionInput
+    ): Promise<ScreenplayVersionDetailDto[]> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.createVersion(input)
+      );
+    },
+    async restoreVersion(
+      input: RestoreScreenplayVersionInput
+    ): Promise<ScreenplayWorkspaceDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.restoreVersion(input)
+      );
+    },
+    async compareVersions(
+      input: CompareScreenplayVersionsInput
+    ): Promise<CompareScreenplayResultDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.compareVersions(input)
+      );
+    },
+    async writeRecovery(
+      input: WriteScreenplayRecoveryInput
+    ): Promise<{ savedAt: string }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.writeRecovery(input)
+      );
+    },
+    async clearRecovery(screenplayId: string): Promise<{ cleared: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.screenplays.clearRecovery({ screenplayId })
       );
     },
   },

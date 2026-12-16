@@ -68,6 +68,18 @@ export const IPC_CHANNELS = {
   SERIES_EPISODE_UPDATE: "series:episode-update",
   SERIES_EPISODE_DELETE: "series:episode-delete",
   SERIES_EPISODE_REORDER: "series:episode-reorder",
+  // Phase 6 — Screenplay Editor & Pagination
+  SCREENPLAYS_CREATE: "screenplays:create",
+  SCREENPLAYS_GET: "screenplays:get",
+  SCREENPLAYS_SAVE_CONTENT: "screenplays:save-content",
+  SCREENPLAYS_UPDATE_SCENE: "screenplays:update-scene",
+  SCREENPLAYS_REORDER_SCENES: "screenplays:reorder-scenes",
+  SCREENPLAYS_LIST_VERSIONS: "screenplays:list-versions",
+  SCREENPLAYS_CREATE_VERSION: "screenplays:create-version",
+  SCREENPLAYS_RESTORE_VERSION: "screenplays:restore-version",
+  SCREENPLAYS_COMPARE_VERSIONS: "screenplays:compare-versions",
+  SCREENPLAYS_WRITE_RECOVERY: "screenplays:write-recovery",
+  SCREENPLAYS_CLEAR_RECOVERY: "screenplays:clear-recovery",
 } as const;
 
 export const IPC_EVENTS = {

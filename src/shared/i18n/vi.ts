@@ -470,7 +470,7 @@ export const vi: Dictionary = {
     },
     recoveryBanner: {
       message:
-        "Phát hiện bản nháp cục bộ (IndexedDB) mới hơn dữ liệu trên máy chủ.",
+        "Phát hiện bản nháp khôi phục cục bộ trong Vault mới hơn dữ liệu đã lưu.",
       restore: "Khôi phục bản cục bộ",
       discard: "Bỏ qua",
     },
@@ -487,6 +487,34 @@ export const vi: Dictionary = {
       undoAction: "Hoàn tác",
       redoAction: "Làm lại",
       resetDefaults: "Khôi phục mặc định",
+    },
+    dualDialogue: {
+      toggle: "Thoại song song",
+      active: "Đang bật thoại song song",
+      leftSpeaker: "Nhân vật trái",
+      rightSpeaker: "Nhân vật phải",
+      pairWithPrevious: "Ghép thoại song song với nhân vật trước",
+      ungroup: "Tách thoại song song",
+      hint: "Chọn dòng Nhân vật/Lời thoại ngay sau một lượt thoại khác để ghép thành hai cột song song.",
+    },
+    revision: {
+      modeLabel: "Chế độ tu chỉnh (*)",
+      revisionColor: "Màu tu chỉnh",
+      markChanged: "Đánh dấu (*)",
+      clearMarks: "Xóa dấu (*)",
+      activeColor: "Màu bản thảo đang chọn",
+      colors: {
+        white: "Trắng (White)",
+        blue: "Xanh dương (Blue)",
+        pink: "Hồng (Pink)",
+        yellow: "Vàng (Yellow)",
+        green: "Xanh lá (Green)",
+        goldenrod: "Vàng kim (Goldenrod)",
+      },
+    },
+    continuation: {
+      more: "(TIẾP)",
+      contd: "(TIẾP THEO)",
     },
   },
   story: {

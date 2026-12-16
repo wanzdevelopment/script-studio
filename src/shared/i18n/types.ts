@@ -464,6 +464,34 @@ export interface Dictionary {
       redoAction: string;
       resetDefaults: string;
     };
+    dualDialogue: {
+      toggle: string;
+      active: string;
+      leftSpeaker: string;
+      rightSpeaker: string;
+      pairWithPrevious: string;
+      ungroup: string;
+      hint: string;
+    };
+    revision: {
+      modeLabel: string;
+      revisionColor: string;
+      markChanged: string;
+      clearMarks: string;
+      activeColor: string;
+      colors: {
+        white: string;
+        blue: string;
+        pink: string;
+        yellow: string;
+        green: string;
+        goldenrod: string;
+      };
+    };
+    continuation: {
+      more: string;
+      contd: string;
+    };
   };
   story: {
     hubTitle: string;

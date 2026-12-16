@@ -470,7 +470,7 @@ export const en: Dictionary = {
     },
     recoveryBanner: {
       message:
-        "A newer unsynced local draft was found in IndexedDB.",
+        "A newer unsaved local recovery draft was found in the Vault.",
       restore: "Restore local draft",
       discard: "Discard",
     },
@@ -487,6 +487,34 @@ export const en: Dictionary = {
       undoAction: "Undo",
       redoAction: "Redo",
       resetDefaults: "Reset defaults",
+    },
+    dualDialogue: {
+      toggle: "Dual Dialogue",
+      active: "Dual Dialogue active",
+      leftSpeaker: "Left speaker",
+      rightSpeaker: "Right speaker",
+      pairWithPrevious: "Pair with previous dialogue",
+      ungroup: "Split Dual Dialogue",
+      hint: "Select a Character/Dialogue block immediately after another speaker block to pair them side-by-side.",
+    },
+    revision: {
+      modeLabel: "Revision Mode (*)",
+      revisionColor: "Revision Color",
+      markChanged: "Toggle (*)",
+      clearMarks: "Clear Marks",
+      activeColor: "Active Revision Color",
+      colors: {
+        white: "White",
+        blue: "Blue",
+        pink: "Pink",
+        yellow: "Yellow",
+        green: "Green",
+        goldenrod: "Goldenrod",
+      },
+    },
+    continuation: {
+      more: "(MORE)",
+      contd: "(CONT'D)",
     },
   },
   story: {

@@ -97,6 +97,8 @@ export function ProjectDetailPage() {
   const [trashOpen, setTrashOpen] = useState(false);
   const [newDocOpen, setNewDocOpen] = useState(false);
   const [newDocTitle, setNewDocTitle] = useState("");
+  const [newScreenplayOpen, setNewScreenplayOpen] = useState(false);
+  const [newScreenplayTitle, setNewScreenplayTitle] = useState("");
 
   const hydrateForm = useCallback((p: ProjectDetailDto) => {
     setTitle(p.title);
@@ -315,6 +317,26 @@ export function ProjectDetailPage() {
       setNewDocOpen(false);
       setNewDocTitle("");
       navigate(`/documents/${created.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCreateScreenplay(e: React.FormEvent) {
+    e.preventDefault();
+    if (!project || !newScreenplayTitle.trim()) return;
+    setBusy(true);
+    try {
+      const created = await desktopApi.screenplays.create({
+        projectId: project.id,
+        title: newScreenplayTitle.trim(),
+        formatStandard: project.scriptFormat as ScriptFormat,
+      });
+      setNewScreenplayOpen(false);
+      setNewScreenplayTitle("");
+      navigate(`/projects/${project.id}/screenplay/${created.screenplay.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -636,11 +658,23 @@ export function ProjectDetailPage() {
 
             {/* Screenplays / Seasons summary */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                {isEpisodic
-                  ? dict.projects.detail.seasonsHeading
-                  : dict.projects.detail.screenplaysHeading}
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                  {isEpisodic
+                    ? dict.projects.detail.seasonsHeading
+                    : dict.projects.detail.screenplaysHeading}
+                </h3>
+                {!isEpisodic && (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setNewScreenplayOpen(true)}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {dict.editor.newScreenplay}
+                  </Button>
+                )}
+              </div>
               {isEpisodic ? (
                 <div className="mt-3 space-y-2">
                   {project.seasons.map((s) => (
@@ -934,6 +968,42 @@ export function ProjectDetailPage() {
           </div>
         )}
       </div>
+
+      <Modal
+        open={newScreenplayOpen}
+        title={dict.editor.newScreenplay}
+        onClose={() => setNewScreenplayOpen(false)}
+      >
+        <form
+          onSubmit={(e) => void handleCreateScreenplay(e)}
+          className="space-y-4"
+        >
+          <div>
+            <FieldLabel required>{dict.editor.newScreenplayTitle}</FieldLabel>
+            <TextInput
+              value={newScreenplayTitle}
+              onChange={(e) => setNewScreenplayTitle(e.target.value)}
+              placeholder={dict.editor.screenplayTitlePlaceholder}
+              required
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setNewScreenplayOpen(false)}
+            >
+              {dict.common.cancel}
+            </Button>
+            <Button
+              type="submit"
+              disabled={busy || !newScreenplayTitle.trim()}
+            >
+              {dict.common.create}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal
         open={newDocOpen}

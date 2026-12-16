@@ -31,6 +31,23 @@ import type {
   GlobalSearchResponseDto,
 } from "@shared/contracts/search.contract";
 import type {
+  ClearScreenplayRecoveryInput,
+  CompareScreenplayResultDto,
+  CompareScreenplayVersionsInput,
+  CreateScreenplayInput,
+  CreateScreenplayVersionInput,
+  GetScreenplayInput,
+  ListScreenplayVersionsInput,
+  ReorderScenesInput,
+  RestoreScreenplayVersionInput,
+  SaveScreenplayContentInput,
+  SaveScreenplayContentResultDto,
+  ScreenplayVersionDetailDto,
+  ScreenplayWorkspaceDto,
+  UpdateSceneMetaInput,
+  WriteScreenplayRecoveryInput,
+} from "@shared/contracts/screenplay.contract";
+import type {
   CreateEpisodeInput,
   CreateSeasonInput,
   EpisodeSummaryDto,
@@ -245,6 +262,41 @@ export interface ScriptStudioApi {
       input: ReorderEpisodesInput
     ) => Promise<IpcResult<EpisodeSummaryDto[]>>;
   };
+  screenplays: {
+    create: (
+      input: CreateScreenplayInput
+    ) => Promise<IpcResult<ScreenplayWorkspaceDto>>;
+    get: (
+      input: GetScreenplayInput
+    ) => Promise<IpcResult<ScreenplayWorkspaceDto>>;
+    saveContent: (
+      input: SaveScreenplayContentInput
+    ) => Promise<IpcResult<SaveScreenplayContentResultDto>>;
+    updateScene: (
+      input: UpdateSceneMetaInput
+    ) => Promise<IpcResult<ScreenplayWorkspaceDto>>;
+    reorderScenes: (
+      input: ReorderScenesInput
+    ) => Promise<IpcResult<ScreenplayWorkspaceDto>>;
+    listVersions: (
+      input: ListScreenplayVersionsInput
+    ) => Promise<IpcResult<ScreenplayVersionDetailDto[]>>;
+    createVersion: (
+      input: CreateScreenplayVersionInput
+    ) => Promise<IpcResult<ScreenplayVersionDetailDto[]>>;
+    restoreVersion: (
+      input: RestoreScreenplayVersionInput
+    ) => Promise<IpcResult<ScreenplayWorkspaceDto>>;
+    compareVersions: (
+      input: CompareScreenplayVersionsInput
+    ) => Promise<IpcResult<CompareScreenplayResultDto>>;
+    writeRecovery: (
+      input: WriteScreenplayRecoveryInput
+    ) => Promise<IpcResult<{ savedAt: string }>>;
+    clearRecovery: (
+      input: ClearScreenplayRecoveryInput
+    ) => Promise<IpcResult<{ cleared: true }>>;
+  };
 }
 
 const scriptStudioApi: ScriptStudioApi = {
@@ -404,6 +456,29 @@ const scriptStudioApi: ScriptStudioApi = {
       ipcRenderer.invoke(IPC_CHANNELS.SERIES_EPISODE_DELETE, input),
     reorderEpisodes: (input) =>
       ipcRenderer.invoke(IPC_CHANNELS.SERIES_EPISODE_REORDER, input),
+  },
+  screenplays: {
+    create: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_CREATE, input),
+    get: (input) => ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_GET, input),
+    saveContent: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_SAVE_CONTENT, input),
+    updateScene: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_UPDATE_SCENE, input),
+    reorderScenes: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_REORDER_SCENES, input),
+    listVersions: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_LIST_VERSIONS, input),
+    createVersion: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_CREATE_VERSION, input),
+    restoreVersion: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_RESTORE_VERSION, input),
+    compareVersions: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_COMPARE_VERSIONS, input),
+    writeRecovery: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_WRITE_RECOVERY, input),
+    clearRecovery: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SCREENPLAYS_CLEAR_RECOVERY, input),
   },
 };
 

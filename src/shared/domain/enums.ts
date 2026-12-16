@@ -179,6 +179,19 @@ export const SCRIPT_ELEMENT_TYPES = [
 ] as const;
 export type ScriptElementType = (typeof SCRIPT_ELEMENT_TYPES)[number];
 
+export const REVISION_COLORS = [
+  "white",
+  "blue",
+  "pink",
+  "yellow",
+  "green",
+  "goldenrod",
+] as const;
+export type RevisionColor = (typeof REVISION_COLORS)[number];
+
+export const DUAL_DIALOGUE_SIDES = ["left", "right"] as const;
+export type DualDialogueSide = (typeof DUAL_DIALOGUE_SIDES)[number];
+
 export const SCREENPLAY_VERSION_LABELS = [
   "Draft 1",
   "Draft 2",
