@@ -19,7 +19,10 @@
     "package:dir": "npm run build && electron-builder --dir",
     "package:mac:x64": "npm run build && electron-builder --mac --x64",
     "package:mac:arm64": "npm run build && electron-builder --mac --arm64",
-    "package:win:x64": "npm run build && electron-builder --win --x64"
+    "package:win:x64": "npm run build && electron-builder --win --x64",
+    "checksums": "node scripts/generate-checksums.mjs",
+    "verify:package:mac": "node scripts/verify-packaged-mac.mjs",
+    "release:mac:x64": "CSC_IDENTITY_AUTO_DISCOVERY=false npm run package:mac:x64 && npm run verify:package:mac && npm run checksums"
   },
   "dependencies": {
     "@paralleldrive/cuid2": "^2.2.2",

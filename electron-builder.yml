@@ -11,6 +11,9 @@ files:
   - "!prisma/**"
   - "!storage/**"
   - "!tests/**"
+  - "!docs/**"
+  - "!scripts/**"
+  - "!.github/**"
 asar: true
 asarUnpack:
   - "**/node_modules/better-sqlite3/**"

@@ -1,36 +1,35 @@
 # Script Studio — v1.0.0
 
-Nền tảng viết kịch bản phim và phát triển câu chuyện chuyên nghiệp trên web (**Human-first · Zero-AI · Writing-first · Bilingual VI/EN**).
+Ứng dụng desktop chuyên nghiệp dành cho biên kịch, nhà phát triển câu chuyện và studio nội bộ (**Electron · Local-first · Offline-first · Zero-AI · Bilingual VI/EN · Cross-platform**).
 
-## Tính năng cốt lõi
+## Nguyên tắc thiết kế
 
-- **Workspace & Projects**: Phim điện ảnh, Phim ngắn, Series truyền hình / Web Series (`Season → Episode`), TV Movie, Tài liệu; lưu trữ & thùng rác khôi phục an toàn.
-- **Professional Screenplay Editor**: Định dạng chuẩn Quốc tế/Hollywood & chuẩn Tiếng Việt tùy chỉnh (`NỘI./NGOẠI.`, `Courier New` / `IBM Plex Mono` đầy đủ dấu tiếng Việt), phân trang theo khổ giấy US Letter / A4, quản lý cảnh, so sánh & khôi phục phiên bản, lưu nháp offline IndexedDB + phát hiện xung đột đồng bộ.
-- **Story Development Suite**: Idea Bank, Logline & Synopsis đa phiên bản, Story Bible, Character Database & sơ đồ quan hệ trực quan, Story Structure, Beat Sheet kéo thả, Dual Timeline (`Chronology` vs `Narrative`), Notes & Research.
-- **Import / Export & Backup**: Xuất PDF, Final Draft (`.fdx`), Fountain (`.fountain`), DOCX, TXT, Project Archive (`.zip`), và sao lưu/khôi phục toàn bộ workspace dạng JSON không ghi đè.
-- **Zero AI & Data Ownership**: Không tích hợp AI ở bất kỳ chức năng nào. Mọi dữ liệu sáng tác lưu trữ cục bộ hoặc trên hạ tầng riêng của bạn.
+- **Zero-AI & Human-first**: Không tích hợp AI ở bất kỳ tính năng nào. Mọi công cụ kiểm tra logic (tính nhất quán Continuity, phát hiện xung đột lưu) hoàn toàn tất định và minh bạch.
+- **Local-first & Offline-first**: Toàn bộ dữ liệu nằm trên máy người dùng trong **Vault** di động (`script-studio.sqlite`, `vault.json`, `assets/`, `backups/`, `recovery/`, `exports/`). Chỉ cấu hình giao diện nhẹ (`app-config.json`) được lưu tại Electron `userData`.
+- **Không thương mại hóa**: Không quảng cáo, không subscription, không marketplace, không bắt buộc tài khoản hay cloud.
+- **Bảo mật Electron nghiêm ngặt**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`, CSP chặt chẽ, preload `contextBridge` whitelist với `ALLOWED_IPC_CHANNELS` kiểm định bằng Zod.
 
-## Khởi chạy Production (Local / Windows / Linux)
+## Tính năng chính
 
-1. Chuẩn bị file `.env` (tham khảo `.env.example` và đặt `SESSION_SECRET` ngẫu nhiên tối thiểu 32 ký tự):
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. Đồng bộ database & build bản chính thức:
-   ```powershell
-   npx prisma generate
-   npx prisma db push
-   npm run prod:build
-   ```
-3. Kiểm tra preflight & khởi chạy production server:
-   - **Windows PowerShell**:
-     ```powershell
-     powershell -ExecutionPolicy Bypass -File scripts/start-production.ps1 -Port 3000
-     ```
-   - **NPM script**:
-     ```bash
-     npm run prod:start
-     ```
-4. Truy cập ứng dụng tại `http://localhost:3000` (health check: `GET /api/health`).
+- **Vault & Portable Storage**: Khởi tạo / chuyển đổi nhiều Vault độc lập, kiểm tra toàn vẹn SQLite + Foreign Keys + Assets, và nhập dữ liệu từ tệp `prisma/dev.db` của bản cũ (chế độ đọc-only an toàn).
+- **Projects, Documents & Global Search**: Quản lý dự án (`feature_film`, `short_film`, `tv_series`, `web_series`, `tv_movie`, `documentary`, `general_writing`), nhân bản sâu, lưu trữ/thùng rác, tài liệu tham khảo và tệp đính kèm qua giao thức `ss-asset://attachment/<id>`.
+- **Story Development & Series Hub**: Idea Bank (kèm chuyển đổi atomic sang Project), Logline & 5 slot Synopsis, Story Bible, Story Arcs, 9 mẫu Story Structure, Beat Sheet, Dual Timeline (`Chronology` vs `Narrative`), Notes và quản lý `Season → Episode`.
+- **Professional Screenplay Engine**: Hỗ trợ chuẩn Quốc tế/Hollywood & chuẩn Tiếng Việt tùy chỉnh (`NỘI./NGOẠI.`, bộ font OFL bundled offline gồm Courier Prime & IBM Plex Mono đầy đủ dấu tiếng Việt), Dual Dialogue 2 cột (`^`), pagination engine chuyên dụng (US Letter / A4, `(MORE)` / `(CONT'D)`), scene reordering giữ nguyên ID liên kết, quản lý Revision đa màu và so sánh Diff theo cảnh/từ.
+- **Characters & Continuity**: Hồ sơ nhân vật 5 tab, Shared Universe cross-project, sơ đồ quan hệ tương tác, tự động đồng bộ `scene_characters` khi lưu kịch bản, Continuity Tracker (ma trận Nhân vật × Tập/Cảnh) và bộ kiểm tra cảnh báo tất định.
+- **Offline Import / Export**: Xuất & nhập Final Draft (`.fdx`), Fountain (`.fountain`), xuất PDF Unicode offline (`@pdf-lib/fontkit`), DOCX, TXT và gói Project Archive `.zip`.
+- **Hot Backup, SHA-256 Restore & Crash Recovery**: Sao lưu nóng SQLite (`VACUUM INTO`) kèm mã kiểm tra SHA-256 vào `.ssbackup.zip`, tự động sao lưu định kỳ & xoay vòng bản auto, tự tạo snapshot `pre_restore` trước khi khôi phục, xuất bản sao Vault di động và quản lý Crash Recovery drafts.
 
-Xem hướng dẫn triển khai đầy đủ (Docker, Reverse Proxy HTTPS, chuyển sang PostgreSQL, sao lưu dữ liệu) tại [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
+## Khởi chạy nhanh (macOS Intel / macOS Apple Silicon / Windows)
+
+```bash
+# 1. Cài đặt dependencies & rebuild native SQLite (better-sqlite3) cho Electron ABI
+npm install
+
+# 2. Chạy môi trường phát triển (Electron + Vite HMR)
+npm run dev
+
+# 3. Kiểm tra toàn bộ (Typecheck, Unit, Integration, Production Build, E2E trên Electron thật)
+npm run test:all
+```
+
+Xem chi tiết hướng dẫn phát triển và build trên Mac Intel tại [`docs/DEVELOPMENT_MAC_INTEL.md`](docs/DEVELOPMENT_MAC_INTEL.md) và quy trình phát hành đa nền tảng tại [`docs/RELEASE_PIPELINE.md`](docs/RELEASE_PIPELINE.md).
