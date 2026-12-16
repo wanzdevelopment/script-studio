@@ -83,7 +83,7 @@ async function runSmokeTest(): Promise<void> {
         report.infoRes.data.bundledFonts.length > 0 &&
         report?.secRes?.ok === true &&
         report?.secRes?.data?.sandbox === true &&
-        report?.secRes?.data?.allowedChannelCount === 31 &&
+        report?.secRes?.data?.allowedChannelCount === 66 &&
         report?.configRes?.ok === true &&
         typeof report?.configRes?.data?.defaultVaultPath === "string" &&
         report?.vaultStatusRes?.ok === true &&

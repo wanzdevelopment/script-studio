@@ -31,6 +31,47 @@ import type {
   GlobalSearchResponseDto,
 } from "@shared/contracts/search.contract";
 import type {
+  CreateEpisodeInput,
+  CreateSeasonInput,
+  EpisodeSummaryDto,
+  ReorderEpisodesInput,
+  SeasonDetailDto,
+  SeriesHubDto,
+  UpdateEpisodeInput,
+  UpdateSeasonInput,
+} from "@shared/contracts/series.contract";
+import type {
+  ConvertIdeaInput,
+  CreateBeatInput,
+  CreateIdeaInput,
+  CreateNoteInput,
+  CreateStoryArcInput,
+  CreateStoryElementInput,
+  CreateStructureInput,
+  CreateTimelineEventInput,
+  IdeaDto,
+  ListIdeasInput,
+  NoteDto,
+  ReorderBeatsInput,
+  SaveSynopsisSlotInput,
+  StoryArcDto,
+  StoryBeatDto,
+  StoryBibleDto,
+  StoryElementDto,
+  StoryHubOverviewDto,
+  StoryStructureDto,
+  SynopsisSlotDto,
+  TimelineEventDto,
+  UpdateBeatInput,
+  UpdateIdeaInput,
+  UpdateNoteInput,
+  UpdateStoryArcInput,
+  UpdateStoryBibleInput,
+  UpdateStoryElementInput,
+  UpdateStructureInput,
+  UpdateTimelineEventInput,
+} from "@shared/contracts/story.contract";
+import type {
   PingInput,
   PingResponse,
   SecurityStatusResponse,
@@ -114,6 +155,95 @@ export interface ScriptStudioApi {
     global: (
       input: GlobalSearchInput
     ) => Promise<IpcResult<GlobalSearchResponseDto>>;
+  };
+  ideas: {
+    list: (input?: ListIdeasInput) => Promise<IpcResult<IdeaDto[]>>;
+    create: (input: CreateIdeaInput) => Promise<IpcResult<IdeaDto>>;
+    update: (input: UpdateIdeaInput) => Promise<IpcResult<IdeaDto>>;
+    delete: (input: { id: string }) => Promise<IpcResult<{ deleted: true }>>;
+    convert: (
+      input: ConvertIdeaInput
+    ) => Promise<IpcResult<{ project: ProjectDetailDto; idea: IdeaDto }>>;
+  };
+  story: {
+    getHub: (input: { projectId: string }) => Promise<IpcResult<StoryHubOverviewDto>>;
+    saveSynopsisSlot: (
+      input: SaveSynopsisSlotInput
+    ) => Promise<IpcResult<SynopsisSlotDto>>;
+    updateBible: (input: UpdateStoryBibleInput) => Promise<IpcResult<StoryBibleDto>>;
+    createElement: (
+      input: CreateStoryElementInput
+    ) => Promise<IpcResult<StoryElementDto>>;
+    updateElement: (
+      input: UpdateStoryElementInput
+    ) => Promise<IpcResult<StoryElementDto>>;
+    deleteElement: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    createArc: (input: CreateStoryArcInput) => Promise<IpcResult<StoryArcDto>>;
+    updateArc: (input: UpdateStoryArcInput) => Promise<IpcResult<StoryArcDto>>;
+    deleteArc: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    createStructure: (
+      input: CreateStructureInput
+    ) => Promise<IpcResult<StoryStructureDto>>;
+    updateStructure: (
+      input: UpdateStructureInput
+    ) => Promise<IpcResult<StoryStructureDto>>;
+    deleteStructure: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    createBeat: (input: CreateBeatInput) => Promise<IpcResult<StoryBeatDto>>;
+    updateBeat: (input: UpdateBeatInput) => Promise<IpcResult<StoryBeatDto>>;
+    deleteBeat: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    reorderBeats: (
+      input: ReorderBeatsInput
+    ) => Promise<IpcResult<StoryBeatDto[]>>;
+    createTimelineEvent: (
+      input: CreateTimelineEventInput
+    ) => Promise<IpcResult<TimelineEventDto>>;
+    updateTimelineEvent: (
+      input: UpdateTimelineEventInput
+    ) => Promise<IpcResult<TimelineEventDto>>;
+    deleteTimelineEvent: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    createNote: (input: CreateNoteInput) => Promise<IpcResult<NoteDto>>;
+    updateNote: (input: UpdateNoteInput) => Promise<IpcResult<NoteDto>>;
+    deleteNote: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+  };
+  series: {
+    getHub: (input: { projectId: string }) => Promise<IpcResult<SeriesHubDto>>;
+    createSeason: (input: CreateSeasonInput) => Promise<IpcResult<SeasonDetailDto>>;
+    updateSeason: (input: UpdateSeasonInput) => Promise<IpcResult<SeasonDetailDto>>;
+    deleteSeason: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    createEpisode: (
+      input: CreateEpisodeInput
+    ) => Promise<IpcResult<EpisodeSummaryDto>>;
+    updateEpisode: (
+      input: UpdateEpisodeInput
+    ) => Promise<IpcResult<EpisodeSummaryDto>>;
+    deleteEpisode: (input: {
+      projectId: string;
+      id: string;
+    }) => Promise<IpcResult<{ deleted: true }>>;
+    reorderEpisodes: (
+      input: ReorderEpisodesInput
+    ) => Promise<IpcResult<EpisodeSummaryDto[]>>;
   };
 }
 
@@ -200,6 +330,80 @@ const scriptStudioApi: ScriptStudioApi = {
   search: {
     global: (input: GlobalSearchInput) =>
       ipcRenderer.invoke(IPC_CHANNELS.SEARCH_GLOBAL, input),
+  },
+  ideas: {
+    list: (input?: ListIdeasInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IDEAS_LIST, input),
+    create: (input: CreateIdeaInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IDEAS_CREATE, input),
+    update: (input: UpdateIdeaInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IDEAS_UPDATE, input),
+    delete: (input: { id: string }) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IDEAS_DELETE, input),
+    convert: (input: ConvertIdeaInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.IDEAS_CONVERT, input),
+  },
+  story: {
+    getHub: (input) => ipcRenderer.invoke(IPC_CHANNELS.STORY_GET_HUB, input),
+    saveSynopsisSlot: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_SAVE_SYNOPSIS_SLOT, input),
+    updateBible: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_UPDATE_BIBLE, input),
+    createElement: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_ELEMENT_CREATE, input),
+    updateElement: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_ELEMENT_UPDATE, input),
+    deleteElement: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_ELEMENT_DELETE, input),
+    createArc: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_ARC_CREATE, input),
+    updateArc: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_ARC_UPDATE, input),
+    deleteArc: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_ARC_DELETE, input),
+    createStructure: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_STRUCTURE_CREATE, input),
+    updateStructure: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_STRUCTURE_UPDATE, input),
+    deleteStructure: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_STRUCTURE_DELETE, input),
+    createBeat: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_BEAT_CREATE, input),
+    updateBeat: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_BEAT_UPDATE, input),
+    deleteBeat: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_BEAT_DELETE, input),
+    reorderBeats: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_BEAT_REORDER, input),
+    createTimelineEvent: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_TIMELINE_CREATE, input),
+    updateTimelineEvent: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_TIMELINE_UPDATE, input),
+    deleteTimelineEvent: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_TIMELINE_DELETE, input),
+    createNote: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_NOTE_CREATE, input),
+    updateNote: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_NOTE_UPDATE, input),
+    deleteNote: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.STORY_NOTE_DELETE, input),
+  },
+  series: {
+    getHub: (input) => ipcRenderer.invoke(IPC_CHANNELS.SERIES_GET_HUB, input),
+    createSeason: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_SEASON_CREATE, input),
+    updateSeason: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_SEASON_UPDATE, input),
+    deleteSeason: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_SEASON_DELETE, input),
+    createEpisode: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_EPISODE_CREATE, input),
+    updateEpisode: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_EPISODE_UPDATE, input),
+    deleteEpisode: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_EPISODE_DELETE, input),
+    reorderEpisodes: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.SERIES_EPISODE_REORDER, input),
   },
 };
 

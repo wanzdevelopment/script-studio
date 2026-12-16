@@ -29,6 +29,47 @@ import type {
   GlobalSearchResponseDto,
 } from "@shared/contracts/search.contract";
 import type {
+  CreateEpisodeInput,
+  CreateSeasonInput,
+  EpisodeSummaryDto,
+  ReorderEpisodesInput,
+  SeasonDetailDto,
+  SeriesHubDto,
+  UpdateEpisodeInput,
+  UpdateSeasonInput,
+} from "@shared/contracts/series.contract";
+import type {
+  ConvertIdeaInput,
+  CreateBeatInput,
+  CreateIdeaInput,
+  CreateNoteInput,
+  CreateStoryArcInput,
+  CreateStoryElementInput,
+  CreateStructureInput,
+  CreateTimelineEventInput,
+  IdeaDto,
+  ListIdeasInput,
+  NoteDto,
+  ReorderBeatsInput,
+  SaveSynopsisSlotInput,
+  StoryArcDto,
+  StoryBeatDto,
+  StoryBibleDto,
+  StoryElementDto,
+  StoryHubOverviewDto,
+  StoryStructureDto,
+  SynopsisSlotDto,
+  TimelineEventDto,
+  UpdateBeatInput,
+  UpdateIdeaInput,
+  UpdateNoteInput,
+  UpdateStoryArcInput,
+  UpdateStoryBibleInput,
+  UpdateStoryElementInput,
+  UpdateStructureInput,
+  UpdateTimelineEventInput,
+} from "@shared/contracts/story.contract";
+import type {
   PingInput,
   PingResponse,
   SecurityStatusResponse,
@@ -231,6 +272,207 @@ export const desktopApi = {
   search: {
     async global(input: GlobalSearchInput): Promise<GlobalSearchResponseDto> {
       return unwrapIpcResult(await window.scriptStudio.search.global(input));
+    },
+  },
+  ideas: {
+    async list(input?: ListIdeasInput): Promise<IdeaDto[]> {
+      return unwrapIpcResult(await window.scriptStudio.ideas.list(input));
+    },
+    async create(input: CreateIdeaInput): Promise<IdeaDto> {
+      return unwrapIpcResult(await window.scriptStudio.ideas.create(input));
+    },
+    async update(input: UpdateIdeaInput): Promise<IdeaDto> {
+      return unwrapIpcResult(await window.scriptStudio.ideas.update(input));
+    },
+    async delete(id: string): Promise<{ deleted: true }> {
+      return unwrapIpcResult(await window.scriptStudio.ideas.delete({ id }));
+    },
+    async convert(
+      input: ConvertIdeaInput
+    ): Promise<{ project: ProjectDetailDto; idea: IdeaDto }> {
+      return unwrapIpcResult(await window.scriptStudio.ideas.convert(input));
+    },
+  },
+  story: {
+    async getHub(projectId: string): Promise<StoryHubOverviewDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.getHub({ projectId })
+      );
+    },
+    async saveSynopsisSlot(
+      input: SaveSynopsisSlotInput
+    ): Promise<SynopsisSlotDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.saveSynopsisSlot(input)
+      );
+    },
+    async updateBible(input: UpdateStoryBibleInput): Promise<StoryBibleDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.updateBible(input)
+      );
+    },
+    async createElement(
+      input: CreateStoryElementInput
+    ): Promise<StoryElementDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.createElement(input)
+      );
+    },
+    async updateElement(
+      input: UpdateStoryElementInput
+    ): Promise<StoryElementDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.updateElement(input)
+      );
+    },
+    async deleteElement(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.deleteElement({ projectId, id })
+      );
+    },
+    async createArc(input: CreateStoryArcInput): Promise<StoryArcDto> {
+      return unwrapIpcResult(await window.scriptStudio.story.createArc(input));
+    },
+    async updateArc(input: UpdateStoryArcInput): Promise<StoryArcDto> {
+      return unwrapIpcResult(await window.scriptStudio.story.updateArc(input));
+    },
+    async deleteArc(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.deleteArc({ projectId, id })
+      );
+    },
+    async createStructure(
+      input: CreateStructureInput
+    ): Promise<StoryStructureDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.createStructure(input)
+      );
+    },
+    async updateStructure(
+      input: UpdateStructureInput
+    ): Promise<StoryStructureDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.updateStructure(input)
+      );
+    },
+    async deleteStructure(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.deleteStructure({ projectId, id })
+      );
+    },
+    async createBeat(input: CreateBeatInput): Promise<StoryBeatDto> {
+      return unwrapIpcResult(await window.scriptStudio.story.createBeat(input));
+    },
+    async updateBeat(input: UpdateBeatInput): Promise<StoryBeatDto> {
+      return unwrapIpcResult(await window.scriptStudio.story.updateBeat(input));
+    },
+    async deleteBeat(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.deleteBeat({ projectId, id })
+      );
+    },
+    async reorderBeats(input: ReorderBeatsInput): Promise<StoryBeatDto[]> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.reorderBeats(input)
+      );
+    },
+    async createTimelineEvent(
+      input: CreateTimelineEventInput
+    ): Promise<TimelineEventDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.createTimelineEvent(input)
+      );
+    },
+    async updateTimelineEvent(
+      input: UpdateTimelineEventInput
+    ): Promise<TimelineEventDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.updateTimelineEvent(input)
+      );
+    },
+    async deleteTimelineEvent(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.deleteTimelineEvent({ projectId, id })
+      );
+    },
+    async createNote(input: CreateNoteInput): Promise<NoteDto> {
+      return unwrapIpcResult(await window.scriptStudio.story.createNote(input));
+    },
+    async updateNote(input: UpdateNoteInput): Promise<NoteDto> {
+      return unwrapIpcResult(await window.scriptStudio.story.updateNote(input));
+    },
+    async deleteNote(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.story.deleteNote({ projectId, id })
+      );
+    },
+  },
+  series: {
+    async getHub(projectId: string): Promise<SeriesHubDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.getHub({ projectId })
+      );
+    },
+    async createSeason(input: CreateSeasonInput): Promise<SeasonDetailDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.createSeason(input)
+      );
+    },
+    async updateSeason(input: UpdateSeasonInput): Promise<SeasonDetailDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.updateSeason(input)
+      );
+    },
+    async deleteSeason(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.deleteSeason({ projectId, id })
+      );
+    },
+    async createEpisode(input: CreateEpisodeInput): Promise<EpisodeSummaryDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.createEpisode(input)
+      );
+    },
+    async updateEpisode(input: UpdateEpisodeInput): Promise<EpisodeSummaryDto> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.updateEpisode(input)
+      );
+    },
+    async deleteEpisode(
+      projectId: string,
+      id: string
+    ): Promise<{ deleted: true }> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.deleteEpisode({ projectId, id })
+      );
+    },
+    async reorderEpisodes(
+      input: ReorderEpisodesInput
+    ): Promise<EpisodeSummaryDto[]> {
+      return unwrapIpcResult(
+        await window.scriptStudio.series.reorderEpisodes(input)
+      );
     },
   },
 };
