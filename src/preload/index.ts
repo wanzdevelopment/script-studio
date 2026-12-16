@@ -1,5 +1,12 @@
-import { contextBridge, ipcRenderer } from "electron";
-import { IPC_CHANNELS } from "@shared/constants/ipc-channels";
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
+import { IPC_CHANNELS, IPC_EVENTS } from "@shared/constants/ipc-channels";
+import type {
+  AppConfigResponse,
+  MenuCommand,
+  OpenVaultPathInput,
+  SelectVaultDirectoryResponse,
+  UpdateAppPreferencesInput,
+} from "@shared/contracts/app-config.contract";
 import type { IpcResult } from "@shared/contracts/ipc-envelope";
 import type {
   PingInput,
@@ -14,6 +21,17 @@ export interface ScriptStudioApi {
     getInfo: () => Promise<IpcResult<SystemInfoResponse>>;
     getSecurityStatus: () => Promise<IpcResult<SecurityStatusResponse>>;
   };
+  app: {
+    getConfig: () => Promise<IpcResult<AppConfigResponse>>;
+    updatePreferences: (
+      input: UpdateAppPreferencesInput
+    ) => Promise<IpcResult<AppConfigResponse>>;
+    selectVaultDirectory: () => Promise<IpcResult<SelectVaultDirectoryResponse>>;
+    openVaultPath: (
+      input: OpenVaultPathInput
+    ) => Promise<IpcResult<AppConfigResponse>>;
+    onMenuCommand: (listener: (command: MenuCommand) => void) => () => void;
+  };
 }
 
 const scriptStudioApi: ScriptStudioApi = {
@@ -23,6 +41,24 @@ const scriptStudioApi: ScriptStudioApi = {
     getInfo: () => ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_GET_INFO),
     getSecurityStatus: () =>
       ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_GET_SECURITY_STATUS),
+  },
+  app: {
+    getConfig: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_CONFIG),
+    updatePreferences: (input: UpdateAppPreferencesInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.APP_UPDATE_PREFERENCES, input),
+    selectVaultDirectory: () =>
+      ipcRenderer.invoke(IPC_CHANNELS.APP_SELECT_VAULT_DIRECTORY),
+    openVaultPath: (input: OpenVaultPathInput) =>
+      ipcRenderer.invoke(IPC_CHANNELS.APP_OPEN_VAULT_PATH, input),
+    onMenuCommand: (listener: (command: MenuCommand) => void) => {
+      const wrapped = (_event: IpcRendererEvent, command: MenuCommand) => {
+        listener(command);
+      };
+      ipcRenderer.on(IPC_EVENTS.APP_MENU_COMMAND, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.APP_MENU_COMMAND, wrapped);
+      };
+    },
   },
 };
 

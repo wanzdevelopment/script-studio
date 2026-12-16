@@ -39,6 +39,7 @@ export default defineConfig({
       alias: {
         "@shared": path.resolve(__dirname, "src/shared"),
         "@renderer": path.resolve(__dirname, "src/renderer"),
+        "@fonts": path.resolve(__dirname, "resources/fonts"),
       },
     },
     plugins: [react(), tailwindcss()],
