@@ -360,7 +360,7 @@ Contributions must stay consistent with the product principles above: local-firs
 Script Studio is intended to be released under the **MIT License**.
 
 ```text
-Copyright (c) <year> <copyright holder>
+Copyright (c) 2026 by Wanz
 ```
 
 The copyright holder and year have not been set. **A `LICENSE` file does not yet exist in this repository** and must be added before publishing; until then this README is the only statement of license intent.
