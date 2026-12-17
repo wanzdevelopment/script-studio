@@ -27,6 +27,7 @@ extraResources:
     filter:
       - "**/*"
 mac:
+  icon: build/icon.icns
   category: public.app-category.productivity
   hardenedRuntime: true
   gatekeeperAssess: false
@@ -42,6 +43,7 @@ mac:
 dmg:
   artifactName: "${productName}-${version}-${arch}.${ext}"
 win:
+  icon: build/icon.png
   target:
     - target: nsis
       arch:
